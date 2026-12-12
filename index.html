@@ -2281,7 +2281,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   </div>
   <div class="hud-tools">
     <button class="homebtn" id="btn-home" aria-label="回首頁">回首頁</button>
-    <button class="sndbtn" id="btn-sound" aria-label="音效開關">音效：開</button>
+    <button class="sndbtn" id="btn-sound" aria-label="音效開關">音效：ON</button>
     <button class="hud-toggle" id="btn-hud-toggle" aria-expanded="true" aria-controls="hud">收起 ▴</button>
   </div>
 </div></div>
@@ -2879,7 +2879,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.66</div>
+  <div class="app-version" id="appVersion">v1.67</div>
 </section>
 
 </div>
@@ -3074,7 +3074,7 @@ function sndFanfare(){
   tone(1568,.4,"sine",mel.length*.105,.03);
 }
 $("#btn-sound").addEventListener("click",function(){
-  soundOn=!soundOn; this.textContent="音效："+(soundOn?"開":"關");
+  soundOn=!soundOn; this.textContent="音效："+(soundOn?"ON":"OFF");
   if(soundOn){sndSelect(); setTimeout(sndFlip,90);}
 });
 
