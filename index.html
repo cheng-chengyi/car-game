@@ -2797,7 +2797,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.27</div>
+  <div class="app-version" id="appVersion">v1.28</div>
 </section>
 
 </div>
@@ -4806,8 +4806,10 @@ window.setUsageCount=function(n){
      偵測到新版只在畫面最上方顯示提示列，連同最新版號一起寫出來
      （v1.26：「↻ 有新版本 v1.26，點我更新」），
      不自動重載、不打斷遊戲中玩家；使用者按一下才啟用新版並重新載入。
-     偵測方式：service worker 的 updatefound／waiting／controllerchange；
-     SW 不支援或註冊失敗時，改用版本檢查（抓 index.html 比對版號）備援。 */
+     偵測方式（v1.28）：版本檢查永遠執行，不只當備援——載入時與回到
+     前景時抓最新 index.html 比對版號，不同就跳提示列帶版號；
+     不依賴 service worker 的 waiting（手機／平板實測 waiting 沒跳）。
+     SW 的 updatefound／waiting／controllerchange 只當額外觸發。 */
   var updateBar=document.getElementById('update-bar');
   var waitingWorker=null; /* 已安裝好、等使用者按更新的新版 SW */
   var updateShown=false;
@@ -4879,29 +4881,42 @@ window.setUsageCount=function(n){
     if(document.readyState==='complete') showTestBar();
     else window.addEventListener('load',showTestBar);
   }
-  /* 版本檢查備援：抓最新 index.html 比對版號，不同就顯示提示列 */
+  /* 版本檢查（v1.28 起永遠執行，不只當備援）：抓最新 index.html
+     比對版號，不同就顯示提示列並帶上新版號。載入時檢查一次，
+     回到前景時再檢查（visibilitychange＋pageshow＋focus，
+     手機／平板 PWA 回前景不一定只觸發其中一種），
+     長時間開著也每 30 分鐘檢查一次。不依賴 SW waiting。 */
   var lastVersionCheck=0;
-  function checkVersionFallback(){
+  var versionCheckInFlight=false;
+  var versionCheckStarted=false;
+  function checkVersion(force){
+    if(updateShown||versionCheckInFlight) return; /* 已跳提示列就不必再抓 */
     var now=Date.now();
-    if(now-lastVersionCheck<60000) return;
-    lastVersionCheck=now;
-    var curEl=document.getElementById('appVersion');
-    var cur=curEl?curEl.textContent.trim():'';
+    if(!force&&now-lastVersionCheck<15000) return; /* 回前景連續觸發只抓一次 */
+    var cur=currentVersion();
     if(!/^v\d+\.\d+$/.test(cur)) return;
-    fetch('index.html?_v='+Date.now(),{cache:'no-store'}).then(function(res){
+    lastVersionCheck=now;
+    versionCheckInFlight=true;
+    fetch('index.html?_v='+now,{cache:'no-store',credentials:'same-origin'}).then(function(res){
       return res.ok?res.text():'';
     }).then(function(html){
       var m=html.match(/id="appVersion">\s*(v\d+\.\d+)\s*</);
       if(m&&m[1]!==cur) showUpdateBar(null,m[1]);
-    }).catch(function(){});
+    }).catch(function(){}).then(function(){ versionCheckInFlight=false; });
   }
-  function startVersionCheckFallback(){
+  function startVersionCheck(){
+    if(versionCheckStarted) return;
     if(window.self!==window.top) return; /* 嵌入預覽時不檢查，更新由外層處理 */
-    checkVersionFallback();
+    versionCheckStarted=true;
+    checkVersion(true); /* 載入時 */
     document.addEventListener('visibilitychange',function(){
-      if(document.visibilityState==='visible') checkVersionFallback();
+      if(document.visibilityState==='visible') checkVersion(); /* 回到前景 */
     });
+    window.addEventListener('pageshow',function(){ checkVersion(); });
+    window.addEventListener('focus',function(){ checkVersion(); });
+    setInterval(function(){ checkVersion(true); },30*60*1000);
   }
+  startVersionCheck(); /* 永遠執行：不管 SW 支不支援、註冊成不成功 */
 
   /* Service worker：先試整站範圍，失敗退回 assets/ 預設範圍。
      檢查新版：註冊時 updateViaCache:'none'，檢查不走 HTTP 快取；
@@ -4910,8 +4925,7 @@ window.setUsageCount=function(n){
      使用者按了才送 SKIP_WAITING 啟用新版並重新載入。 */
   if(!('serviceWorker' in navigator)||!window.isSecureContext){
     if(!standalone) setStatus('此開啟方式不支援離線；安裝請用 Safari／Chrome 開啟。');
-    startVersionCheckFallback();
-    return;
+    return; /* 版本檢查已在上面永遠啟動，不受 SW 影響 */
   }
   var swReg=null;
   var hadController=!!navigator.serviceWorker.controller;
@@ -4958,7 +4972,7 @@ window.setUsageCount=function(n){
           .then(reportScope)
           .catch(function(){
             if(!standalone) setStatus('此開啟方式不支援離線；安裝請用 Safari／Chrome 開啟。');
-            startVersionCheckFallback();
+            /* 版本檢查已永遠啟動，SW 註冊失敗也不影響更新提示列 */
           });
       });
   });
