@@ -244,7 +244,7 @@ p.quad-explain{margin:12px auto 0;max-width:760px;background:var(--score-bg);bor
 .pcard{background:var(--pink-bg);border:2px solid var(--pink-line);color:#40222f;border-radius:10px;padding:9px 12px;font-weight:800;font-size:17px;
   display:inline-flex;align-items:center;gap:7px;min-height:44px;box-shadow:0 2px 6px rgba(214,51,127,.12)}
 .pcard svg{flex:none}
-.pcard.selected{border-color:var(--pink-deep);background:#ffd9ea;outline:3px solid rgba(214,51,127,.35)}
+.pcard.selected{border-color:var(--pink-deep);background:#ff7fb8;outline:3px solid rgba(214,51,127,.35)} /* v1.39：淺粉紅按一下變深粉紅（黃色外框在下方共用規則） */
 .pcard.placed{font-size:17px;padding:7px 10px;min-height:38px}
 .pcard.ok{border-color:#1668ad;background:#e3f0fb}
 .pcard.bad{border-color:#e07b1f;background:#ffedd9}
@@ -284,7 +284,7 @@ p.quad-explain{margin:12px auto 0;max-width:760px;background:var(--score-bg);bor
 .slot.ok .num{background:#1668ad}.slot.bad .num{background:#e07b1f}
 @media (prefers-color-scheme: dark){.slot.filled{color:#2e1c4e}.slot.ok,.slot.bad{color:#20343c}}
 .dcard{background:var(--purple-bg);border:2px solid var(--purple-line);color:#2e1c4e;border-radius:10px;padding:9px 14px;font-weight:800;font-size:17px;min-height:44px}
-.dcard.selected{border-color:var(--purple-deep);background:#dccdf7;outline:3px solid rgba(106,63,181,.3)}
+.dcard.selected{border-color:var(--purple-deep);background:#ac8cff;outline:3px solid rgba(106,63,181,.3)} /* v1.39：淺紫色按一下變深紫色 */
 .slot .dcard{border:none;background:transparent;padding:0;min-height:0;font-size:17px}
 
 /* Stage3 */
@@ -322,7 +322,7 @@ p.quad-explain{margin:12px auto 0;max-width:760px;background:var(--score-bg);bor
 .zone3 .zsub{font-size:17px;color:#7a8a90;margin-bottom:8px;line-height:1.5}
 .zone3.sel-target{outline:4px solid var(--teal);outline-offset:-4px}
 .ccard{background:var(--green-bg);border:2px solid var(--green-line);color:#223d18;border-radius:10px;padding:9px 12px;font-weight:800;font-size:17px;display:inline-flex;align-items:center;gap:7px;min-height:44px;box-shadow:0 2px 6px rgba(62,125,43,.14)}
-.ccard.selected{border-color:var(--green-deep);background:#cdeeb9;outline:3px solid rgba(62,125,43,.3)}
+.ccard.selected{border-color:var(--green-deep);background:#7fe0a0;outline:3px solid rgba(62,125,43,.3)} /* v1.39：淺綠色按一下變深綠色 */
 .ccard.placed{font-size:17px;padding:7px 10px;min-height:38px}
 /* Stage 3 board: same compacting as stage 1 — placed claim cards are
    drawn small on one line and a zone's subtitle collapses once it holds
@@ -2196,6 +2196,14 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
 .modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .modal-actions .tbtn{flex:1 1 140px;min-height:52px}
 .modal-actions .modal-confirm.danger{background:#d92b2b;border-color:#26264f;color:#fff}
+/* v1.39：時間到詢問視窗（再來一次／看答案）＋每關操作列的重新再來一次按鈕 */
+#timeup-modal .xcard{border-top-color:#12a5b8;text-align:center}
+#timeup-title{color:var(--ink);font-size:22px}
+#timeup-modal .modal-actions .tbtn{flex:1 1 150px;font-size:18px}
+.s1-actionbar,.s2-actionbar{gap:8px}
+.s1-actionbar .restart-btn,.s2-actionbar .restart-btn{flex:0 0 auto;min-height:56px}
+@media(max-width:560px){.s1-actionbar .restart-btn,.s2-actionbar .restart-btn{padding-left:12px;padding-right:12px}}
+@media(max-width:640px){.s3-actionbar .restart-btn{flex:0 0 98px;padding-left:6px;padding-right:6px}}
 </style>
 </head>
 <body>
@@ -2235,6 +2243,16 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   <div class="modal-actions">
     <button class="tbtn" id="game-modal-cancel" type="button">取消</button>
     <button class="tbtn primary modal-confirm" id="game-modal-confirm" type="button">確定</button>
+  </div>
+</div></div>
+<!-- 時間到詢問（v1.39）：挑戰模式倒數結束不直接出答案，先問再來一次還是看答案；
+     選再來一次重玩該關／該回合不結算，選看答案才結算。只能二選一，不能點旁邊關掉。 -->
+<div class="xmodal" id="timeup-modal" role="dialog" aria-modal="true" aria-labelledby="timeup-title"><div class="xcard">
+  <h3 id="timeup-title">⏰ 時間到了</h3>
+  <div id="timeup-body"><p>沒關係，不算失敗！<br />要再來一次，還是看答案？</p></div>
+  <div class="modal-actions">
+    <button class="tbtn primary" id="timeup-retry" type="button">↻ 再來一次</button>
+    <button class="tbtn" id="timeup-answer" type="button">看答案</button>
   </div>
 </div></div>
 
@@ -2316,11 +2334,11 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   <div class="cardbox howto" id="howto">
     <h2>使用方法</h2>
     <ol>
-      <li><b>選模式、開始闖關：</b><span class="nb">挑戰模式前兩關 2 分鐘、</span><span class="nb">第三關每回合 3 分鐘倒數，</span><span class="nb">時間到自動結算；</span><span class="nb">練習模式不計時，慢慢想。</span></li>
-      <li><b>第一關 ‧ 汽車保險：</b><span class="nb">點一張險種牌卡，</span><span class="nb">再點它保障的所有格子</span><span class="nb">（也可把牌卡拖進格子）。</span></li>
+      <li><b>選模式、開始闖關：</b><span class="nb">挑戰模式前兩關 2 分鐘、</span><span class="nb">第三關每回合 3 分鐘倒數，</span><span class="nb">時間到先問你要</span><span class="nb">再來一次還是看答案；</span><span class="nb">練習模式不計時，慢慢想。</span></li>
+      <li><b>第一關 ‧ 汽車保險：</b><span class="nb">險種牌卡原先淺粉紅，</span><span class="nb">輕輕按一下變深粉紅</span><span class="nb">加黃色外框，就是選好了；</span><span class="nb">再點它保障的所有格子</span><span class="nb">（也可輕輕拖進格子），</span><span class="nb">不用用力按。</span></li>
       <li><b>第二關 ‧ 車禍文件：</b><span class="nb">8 張文件牌卡，</span><span class="nb">依車禍處理順序排好。</span></li>
       <li><b>第三關 ‧ 賠償請求：</b><span class="nb">看情境題，</span><span class="nb">能請求的牌卡才擺進格子，</span><span class="nb">不能請求的留著不擺。</span></li>
-      <li><b>操作小技巧：</b><span class="nb">牌卡區上下滑就能捲動牌卡；</span><span class="nb">要拿牌卡，先左右拖一下。</span><span class="nb">擺錯可拖回來，或點格子裡的牌卡拿回。</span></li>
+      <li><b>操作小技巧：</b><span class="nb">牌卡輕輕按一下</span><span class="nb">就會變深色、加黃色外框，</span><span class="nb">變色後再點格子放下，</span><span class="nb">或輕輕拖過去都可以，</span><span class="nb">不用用力按著拖。</span><span class="nb">牌卡區上下滑就能捲動牌卡。</span><span class="nb">擺錯可拖回來，或點格子裡的牌卡拿回。</span><span class="nb">每一關都有</span><span class="nb">「重新再來一次」按鈕。</span></li>
       <li><b>對答看分數：</b><span class="nb">每關擺好按「翻牌對答」，</span><span class="nb">三關合計滿分 100 分。</span></li>
     </ol>
   </div>
@@ -2333,7 +2351,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   </div>
 
   <div class="modes" role="group" aria-label="遊戲模式">
-    <button class="modebtn on" id="mode-challenge">挑戰模式<small><span class="nb">前兩關 2 分鐘 ‧</span><span class="nb">第三關每回合 3 分鐘倒數 ‧</span><span class="nb">時間到自動結算</span></small></button>
+    <button class="modebtn on" id="mode-challenge">挑戰模式<small><span class="nb">前兩關 2 分鐘 ‧</span><span class="nb">第三關每回合 3 分鐘倒數 ‧</span><span class="nb">時間到先問再來一次或看答案</span></small></button>
     <button class="modebtn" id="mode-practice">練習模式<small><span class="nb">不計時 ‧</span><span class="nb">慢慢想、慢慢擺</span></small></button>
   </div>
   <p style="text-align:center;color:var(--ink-soft);font-size:17px;margin:10px 0 0"><span class="nb">免註冊、免登入。</span></p>
@@ -2412,13 +2430,13 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   <div class="shead">
     <div class="kicker" style="color:var(--pink-deep)">第一階段 ‧ 滿分 24 分</div>
     <h2>汽車保險大考驗</h2>
-    <p><span class="nb"><b>點一張險種牌卡，</b></span><span class="nb"><b>再點它保障的所有格子</b></span><span class="nb">（可跨格、再點取消）。</span><span class="nb">8 張牌卡共 12 格，</span><span class="nb">全對 24 分。</span><span class="nb">倒數 <span class="timer" id="timer1">02:00</span>，</span><span class="nb">時間到自動結算。</span></p>
+    <p><span class="nb"><b>險種牌卡原先淺粉紅，</b></span><span class="nb"><b>輕輕按一下變深粉紅</b></span><span class="nb"><b>加黃色外框，就是選好了，</b></span><span class="nb">不用用力按；</span><span class="nb">變色後再點它保障的所有格子</span><span class="nb">（可跨格、再點取消），</span><span class="nb">或輕輕拖進格子都可以。</span><span class="nb">8 張牌卡共 12 格，</span><span class="nb">全對 24 分。</span><span class="nb">倒數 <span class="timer" id="timer1">02:00</span>，</span><span class="nb">時間到會先問你要</span><span class="nb">再來一次還是看答案。</span></p>
     <details class="fold"><summary>玩法細節</summary><div class="fold-body">
       <p><span class="nb">例：強制險保車外的人</span><span class="nb">和車內的乘客，</span><span class="nb">不保駕駛、也不保車。</span><span class="nb">全部格子選對，</span><span class="nb">這張牌卡才算對；</span><span class="nb">每格 2 分。</span></p>
       <p><span class="nb">擺錯不用重來：</span><span class="nb">牌卡可拖到別格，</span><span class="nb">或拖回牌卡區取消</span><span class="nb">（點格子裡的牌卡</span><span class="nb">也會取消）。</span><span class="nb">超額責任險要放 3 格，</span><span class="nb">用點的比較輕鬆。</span></p>
-      <p><span class="nb">牌卡區直接上下滑</span><span class="nb">就能捲動牌卡；</span><span class="nb">要拖牌卡，先左右拖一下</span><span class="nb">把牌卡拿起來，</span><span class="nb">再拖到格子。</span></p>
+      <p><span class="nb">牌卡不用用力按：</span><span class="nb">輕輕按一下，</span><span class="nb">淺粉紅變深粉紅加黃色外框，</span><span class="nb">再點格子就放進去；</span><span class="nb">想用拖的，變色後</span><span class="nb">輕輕左右拖一下把牌卡拿起來，</span><span class="nb">再拖到格子放開。</span><span class="nb">牌卡區直接上下滑</span><span class="nb">就能捲動牌卡。</span></p>
       <p><span class="nb">「車內的人」格子</span><span class="nb">＝駕駛＋乘客；</span><span class="nb">但強制險在這一格</span><span class="nb">只保乘客、不保駕駛，</span><span class="nb">駕駛人傷害險只保駕駛、</span><span class="nb">乘客險只保乘客。</span></p>
-      <p><span class="nb">8 張都選好後</span><span class="nb">按「翻牌對答」。</span><span class="nb">超時自動結算，</span><span class="nb">不算失敗。</span><span class="nb">分數列點右上角</span><span class="nb">可展開／收起。</span></p>
+      <p><span class="nb">8 張都選好後</span><span class="nb">按「翻牌對答」。</span><span class="nb">時間到了不會直接出答案，</span><span class="nb">會先問你要再來一次</span><span class="nb">還是看答案，不算失敗。</span><span class="nb">想重玩這一關，</span><span class="nb">按「重新再來一次」。</span><span class="nb">分數列點右上角</span><span class="nb">可展開／收起。</span></p>
     </div></details>
   </div>
 
@@ -2456,6 +2474,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   <div class="tray" id="tray1"><div class="tray-scrollwrap"><div class="tray-scroll" id="tray1-scroll"></div><div class="tray-sbar" id="tray1-sbar" role="scrollbar" aria-label="險種牌卡捲動拉桿" aria-controls="tray1-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tray1-thumb"></div></div></div></div>
 
   <div class="s1-actionbar" id="s1-actionbar">
+    <button class="tbtn restart-btn" id="btn-s1-restart" type="button">↻ 重新再來一次</button>
     <button class="tbtn primary" id="btn-s1-check2" disabled>翻牌對答</button>
   </div>
   </div>
@@ -2487,12 +2506,12 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   <div class="shead">
     <div class="kicker" style="color:var(--purple-deep)">第二階段 ‧ 滿分 16 分</div>
     <h2>車禍文件大考驗</h2>
-    <p><span class="nb"><b>點一張文件牌卡，</b></span><span class="nb"><b>再點順序格</b></span><span class="nb">（也可往左拖）。</span><span class="nb">8 張排對 16 分。</span><span class="nb">倒數 <span class="timer" id="timer2">02:00</span>，</span><span class="nb">時間到自動對答。</span></p>
+    <p><span class="nb"><b>文件牌卡原先淺紫色，</b></span><span class="nb"><b>輕輕按一下變深紫色</b></span><span class="nb"><b>加黃色外框，就是選好了，</b></span><span class="nb">不用用力按；</span><span class="nb">變色後再點順序格放下，</span><span class="nb">或輕輕往左拖進去都可以。</span><span class="nb">8 張排對 16 分。</span><span class="nb">倒數 <span class="timer" id="timer2">02:00</span>，</span><span class="nb">時間到會先問你要</span><span class="nb">再來一次還是看答案。</span></p>
     <details class="fold"><summary>玩法細節</summary><div class="fold-body">
       <p><span class="nb">第 1～5 步：</span><span class="nb">警方處理與文件取得；</span><span class="nb">第 6～8 步：調解。</span><span class="nb">每張排對位置 2 分。</span></p>
       <p><span class="nb">「現場照片」「現場圖」</span><span class="nb">第 2、3 位可互換，</span><span class="nb">不扣分。</span></p>
       <p><span class="nb">放錯可重拉：</span><span class="nb">拖到別格會自動交換，</span><span class="nb">拖回牌卡區拿回；</span><span class="nb">點已放好的格子</span><span class="nb">也能拿回。</span></p>
-      <p><span class="nb">牌卡區直接上下滑</span><span class="nb">就能捲動牌卡；</span><span class="nb">往左拖才是把牌卡</span><span class="nb">拖進順序格。</span></p>
+      <p><span class="nb">牌卡不用用力按：</span><span class="nb">輕輕按一下，</span><span class="nb">淺紫色變深紫色加黃色外框，</span><span class="nb">再點順序格就放進去；</span><span class="nb">想用拖的，變色後</span><span class="nb">輕輕往左拖進順序格。</span><span class="nb">牌卡區直接上下滑</span><span class="nb">就能捲動牌卡。</span><span class="nb">想重玩這一關，</span><span class="nb">按「重新再來一次」。</span></p>
       <p><span class="nb">排完下方有</span><span class="nb">訴訟延伸路線（不計分）。</span></p>
     </div></details>
   </div>
@@ -2508,8 +2527,9 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
 
   <div class="s2-play">
   <div class="slots" id="slots2"></div>
-  <div class="tray" id="tray2"><span class="tray-label">車禍文件牌卡<br /><span class="tray-sub">上下滑捲動；往左拖進順序格</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tray2-scroll"></div><div class="tray-sbar" id="tray2-sbar" role="scrollbar" aria-label="車禍文件牌卡捲動拉桿" aria-controls="tray2-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tray2-thumb"></div></div></div></div>
+  <div class="tray" id="tray2"><span class="tray-label">車禍文件牌卡<br /><span class="tray-sub">輕按變深紫色加黃框就能拖；上下滑捲動</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tray2-scroll"></div><div class="tray-sbar" id="tray2-sbar" role="scrollbar" aria-label="車禍文件牌卡捲動拉桿" aria-controls="tray2-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tray2-thumb"></div></div></div></div>
   <div class="s2-actionbar">
+    <button class="tbtn restart-btn" id="btn-s2-restart" type="button">↻ 重新再來一次</button>
     <button class="tbtn primary" id="btn-s2-check2" disabled>翻牌對答（還差 8 張）</button>
   </div>
   </div>
@@ -2548,12 +2568,12 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   <div class="shead">
     <div class="kicker" style="color:var(--green-deep)">第三階段 ‧ 共三回合 ‧ 合計滿分 60 分</div>
     <h2>賠償請求大考驗</h2>
-    <p><span class="nb">選一張情境題</span><span class="nb">（自己挑，或點「系統隨意出題」</span><span class="nb">讓系統隨機挑一題），</span><span class="nb">把能請求的請求項目牌卡</span><span class="nb">由右至左拖進方格內</span><span class="nb">（也可先點擊牌卡，</span><span class="nb">再點擊方格）。</span><span class="nb">若是認為不能請求的項目，</span><span class="nb">則不需要把不用請求的</span><span class="nb">請求項目牌卡擺放進入方格。</span></p>
+    <p><span class="nb">選一張情境題</span><span class="nb">（自己挑，或點「系統隨意出題」</span><span class="nb">讓系統隨機挑一題）。</span><span class="nb"><b>請求項目牌卡原先淺綠色，</b></span><span class="nb"><b>輕輕按一下變深綠色</b></span><span class="nb"><b>加黃色外框，就是選好了，</b></span><span class="nb">不用用力按；</span><span class="nb">變色後再點方格放下，</span><span class="nb">或輕輕由右往左拖進方格</span><span class="nb">都可以。</span><span class="nb">若是認為不能請求的項目，</span><span class="nb">則不需要把不用請求的</span><span class="nb">請求項目牌卡擺放進入方格。</span></p>
     <details class="fold"><summary>玩法細節</summary><div class="fold-body">
       <p><span class="nb">左上「車外的人」</span><span class="nb">＝人身項目；</span><span class="nb">左下「別人的車」</span><span class="nb">＝財物項目。</span></p>
       <p><span class="nb">擺錯可拖回右邊，</span><span class="nb">或點格子裡的牌卡拿回。</span><span class="nb">沒擺出去的牌卡，</span><span class="nb">對答時視為不能請求。</span></p>
       <p><span class="nb">題目固定在上方，</span><span class="nb">擺牌卡時看得到。</span><span class="nb">每回合換一題，</span><span class="nb">共三回合。</span></p>
-      <p><span class="nb">牌卡區直接上下滑</span><span class="nb">就能捲動牌卡；</span><span class="nb">往左拖才是把牌卡</span><span class="nb">拖進格子。</span></p>
+      <p><span class="nb">牌卡不用用力按：</span><span class="nb">輕輕按一下，</span><span class="nb">淺綠色變深綠色加黃色外框，</span><span class="nb">再點格子就放進去；</span><span class="nb">想用拖的，變色後</span><span class="nb">輕輕往左拖進格子。</span><span class="nb">牌卡區直接上下滑</span><span class="nb">就能捲動牌卡。</span><span class="nb">想重玩這一回合，</span><span class="nb">按「重新再來一次」。</span></p>
     </div></details>
   </div>
   <div class="skip-wrap">
@@ -2580,11 +2600,11 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   </div>
 
   <div class="tutbox" style="border-color:var(--green-line)">
-    <b>規則：</b><span class="nb">3 回合，每回合 1 題、</span><span class="nb">判斷 20 張牌卡；</span><span class="nb">能請求的才擺，</span><span class="nb">不能請求的留著。</span><span class="nb">每張判斷對 1 分、</span><span class="nb">答錯 0 分不倒扣；</span><span class="nb">20＋20＋20＝</span><b>60 分</b><span class="nb">。每回合倒數 3 分鐘，</span><span class="nb">時間到自動結算本回合。</span><span class="nb">答對 60%／80%／100%</span><span class="nb">＝ 一／二／三顆星。</span>
+    <b>規則：</b><span class="nb">3 回合，每回合 1 題、</span><span class="nb">判斷 20 張牌卡；</span><span class="nb">能請求的才擺，</span><span class="nb">不能請求的留著。</span><span class="nb">每張判斷對 1 分、</span><span class="nb">答錯 0 分不倒扣；</span><span class="nb">20＋20＋20＝</span><b>60 分</b><span class="nb">。每回合倒數 3 分鐘，</span><span class="nb">時間到會先問你要</span><span class="nb">再來一次還是看答案。</span><span class="nb">答對 60%／80%／100%</span><span class="nb">＝ 一／二／三顆星。</span>
   </div>
 
   <div class="tutbox" id="tut3">
-    <b>教學題（不計分）：</b><span class="nb">左手擦傷、後照鏡斷裂。</span><span class="nb">把能請求的牌卡</span><span class="nb">拖進左邊格子；</span><span class="nb">「殯葬費」沒人死亡，</span><b>不用擺</b>。
+    <b>教學題（不計分）：</b><span class="nb">左手擦傷、後照鏡斷裂。</span><span class="nb">能請求的牌卡輕輕按一下，</span><span class="nb">淺綠色變深綠色加黃色外框，</span><span class="nb">再點左邊格子放下，</span><span class="nb">或輕輕拖過去；</span><span class="nb">「殯葬費」沒人死亡，</span><b>不用擺</b>。
     <div class="tut-demo"><span class="demo-zone">車外的人</span><span style="font-size:22px">←</span><span class="demo-card">醫療費</span><span style="font-size:17px;color:var(--ink-soft)">這樣拖</span></div>
     <div class="tut-play">
     <div class="board3" id="tut-board">
@@ -2609,6 +2629,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     </div>
     <div class="tray" id="tray3"><span class="tray-label">請求項目牌卡共 20 張</span></div>
     <div class="s3-actionbar">
+      <button class="tbtn restart-btn" id="btn-s3-restart" type="button">↻ 重新再來一次</button>
       <button class="tbtn" id="btn-s3-change">換一張情境題</button>
       <button class="tbtn primary" id="btn-s3-check" disabled>對答看解答（先擺一張牌卡）</button>
     </div>
@@ -2618,7 +2639,8 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <h3>本回合成績 <span class="scorebig" id="score3-num">0</span> / <span id="score3-max">20</span> 分</h3>
       <div id="review3"></div>
       <p><b>再想一步：</b><span class="nb">「車外的人」靠強制險、</span><span class="nb">第三人、超額；</span><span class="nb">「別人的車」靠第三人、</span><span class="nb">超額。</span></p>
-      <div class="toolbar"><button class="tbtn primary" id="btn-s3-next">進行下一回合</button></div>
+      <div class="toolbar"><button class="tbtn primary" id="btn-s3-next">進行下一回合</button>
+      <button class="tbtn" id="btn-s3-retry">↻ 重新再來一次</button></div>
     </div>
   </div>
 </section>
@@ -2768,7 +2790,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.38</div>
+  <div class="app-version" id="appVersion">v1.39</div>
 </section>
 
 </div>
@@ -2965,7 +2987,8 @@ $("#btn-sound").addEventListener("click",function(){
 });
 
 /* ---------- countdown timers（挑戰模式 v1.34：第一、二關各 2 分鐘，
-   第三關每回合 3 分鐘；時間到自動結算該關／該回合分數） ---------- */
+   第三關每回合 3 分鐘；v1.39 起時間到不直接出答案，跳詢問視窗：
+   再來一次重玩該關／該回合不結算，看答案才結算） ---------- */
 var timers={}, timersLeft={};
 var STAGE_SECONDS={t1:120,t2:120,t3:180};
 function startCountdown(key,el,onExpire){
@@ -2982,6 +3005,36 @@ function startCountdown(key,el,onExpire){
 }
 function resetTimerEl(el){el.classList.remove("danger");var key="t"+(el.id||"").replace("timer","");el.textContent=gameMode==="practice"?"練習模式":fmt(STAGE_SECONDS[key]||120)}
 function stopTimer(key){if(timers[key]){clearInterval(timers[key]);delete timers[key]}}
+
+/* ---------- 時間到詢問＋重新再來一次（v1.39）----------
+   挑戰模式倒數結束不直接出答案：跳詢問「時間到了，要再來一次，
+   還是看答案？」選再來一次重玩該關／該回合、不結算，選看答案
+   才結算。不要打擊信心。每關操作列的「重新再來一次」按鈕
+   也走 restartStage，隨時可以重玩這一關／這一回合。 */
+var _timeUpStage=0;
+function onTimeUp(n){
+  if(n===1&&s1Scored)return;
+  if(n===2&&s2Scored)return;
+  if(n===3&&(s3Scored||s3Sit==null))return;
+  _timeUpStage=n;
+  $("#timeup-body").innerHTML="<p>"+(n===3?"這一回合時間到了，":"時間到了，")+"沒關係，不算失敗！<br />要再來一次，還是看答案？</p>";
+  $("#timeup-modal").classList.add("on");
+  beep(784,.14); setTimeout(function(){beep(784,.14)},200);
+  $("#timeup-retry").focus();
+}
+function closeTimeUp(){$("#timeup-modal").classList.remove("on");_timeUpStage=0}
+function restartStage(n){
+  if(n===1){resetS1();startCountdown("t1",$("#timer1"),function(){onTimeUp(1)});
+    var p=document.querySelector(".s1-play");if(p)p.scrollIntoView({behavior:"instant",block:"start"});
+    if(typeof updateTray1Thumb==="function")updateTray1Thumb();updateZoneBars()}
+  else if(n===2){resetS2();startCountdown("t2",$("#timer2"),function(){onTimeUp(2)});
+    var p2=document.querySelector(".s2-play");if(p2)p2.scrollIntoView({behavior:"instant",block:"start"});
+    if(typeof updateTray2Thumb==="function")updateTray2Thumb()}
+  else if(n===3){if(s3Sit==null)return;S.s3[s3Round]=null;refreshChips();pickSit(s3Sit)}
+}
+$("#timeup-retry").addEventListener("click",function(){var n=_timeUpStage;closeTimeUp();sndSelect();restartStage(n)});
+$("#timeup-answer").addEventListener("click",function(){var n=_timeUpStage;closeTimeUp();
+  if(n===1)doScoreS1();else if(n===2)doScoreS2();else if(n===3)doScoreS3()});
 
 /* ---------- scoring feedback: flip, +1 float, stars ----------
    連續答對不另外加分，也沒有時間獎勵。 */
@@ -3038,7 +3091,7 @@ function iconHTML(t){if(t==="p")return svgP;if(t==="c")return svgC;return svgP+s
    第二關滿分 16（8 張文件牌卡，每張排對位置 2 分，現場照片／現場圖互換不扣分）、
    第三關滿分 60（三回合，每回合 20 分，20 張牌卡每張判斷對 1 分、答錯 0 分不倒扣；
    能請求擺對格、不能請求不擺都算對），總分 100。
-   沒有獎勵分、也沒有時間獎勵：挑戰模式只倒數、時間到自動結算。
+   沒有獎勵分、也沒有時間獎勵：挑戰模式只倒數、時間到先問再來一次或看答案。
    第四關教學試算不計分。 */
 var S3_MAX=[20,20,20];
 var S={s1:null,s2:null,s3:[null,null,null]};
@@ -3395,7 +3448,8 @@ $("#btn-s1-check").addEventListener("click",doScoreS1);
 $("#btn-s1-check2").addEventListener("click",function(){if(s1Scored){goStage(2)}else{doScoreS1()}});
 function resetS1(){S1_TYPES.forEach(function(t,i){s1Sel[i]=[]});s1PlaceSeq={};s1Cur=null;s1Scored=false;s1Order=shuffle(S1_TYPES.map(function(_,i){return i}));S.s1=null;refreshChips();
   $("#result1").classList.remove("on");resetTimerEl($("#timer1"));markTargets();renderS1()}
-$("#btn-s1-retry").addEventListener("click",function(){resetS1();startCountdown("t1",$("#timer1"),doScoreS1);window.scrollTo({top:0,behavior:"smooth"})});
+$("#btn-s1-retry").addEventListener("click",function(){restartStage(1)});
+$("#btn-s1-restart").addEventListener("click",function(){sndSelect();restartStage(1)});
 
 /* ================= STAGE 2 =================
    正確順序（PDF）：1 當事人登記聯單 2/3 現場照片・現場圖（可互換） 4 初步分析研判表
@@ -3449,7 +3503,7 @@ function renderS2(keepTrayScroll){
      (Array.sort is stable, so shuffled order holds inside each group.)
      Every card name is nowrap: one line, never wrapped. */
   var tray=$("#tray2");
-  tray.innerHTML='<span class="tray-label">車禍文件牌卡<br /><span class="tray-sub">上下滑捲動；往左拖進順序格</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tray2-scroll"></div><div class="tray-sbar" id="tray2-sbar" role="scrollbar" aria-label="車禍文件牌卡捲動拉桿" aria-controls="tray2-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tray2-thumb"></div></div></div>';
+  tray.innerHTML='<span class="tray-label">車禍文件牌卡<br /><span class="tray-sub">輕按變深紫色加黃框就能拖；上下滑捲動</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tray2-scroll"></div><div class="tray-sbar" id="tray2-sbar" role="scrollbar" aria-label="車禍文件牌卡捲動拉桿" aria-controls="tray2-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tray2-thumb"></div></div></div>';
   var sc2=$("#tray2-scroll");
   var slotOf={}; Object.keys(s2Place).forEach(function(k){slotOf[s2Place[k]]=+k});
   var sorted2=s2Order.slice().sort(function(a,b){
@@ -3568,7 +3622,8 @@ $("#btn-s2-check").addEventListener("click",doScoreS2);
 $("#btn-s2-check2").addEventListener("click",function(){if(s2Scored){goStage(3)}else{doScoreS2()}});
 function resetS2(){s2Place={};s2Sel=null;s2Scored=false;s2Order=shuffle(S2_DOCS.slice());S.s2=null;refreshChips();
   $("#result2").classList.remove("on");resetTimerEl($("#timer2"));renderS2()}
-$("#btn-s2-retry").addEventListener("click",function(){resetS2();startCountdown("t2",$("#timer2"),doScoreS2);window.scrollTo({top:0,behavior:"smooth"})});
+$("#btn-s2-retry").addEventListener("click",function(){restartStage(2)});
+$("#btn-s2-restart").addEventListener("click",function(){sndSelect();restartStage(2)});
 
 /* ================= STAGE 3 =================
    20 張請求項目牌卡：與車禍賠償計算系統（v6.66）的 20 個請求權項目
@@ -3638,7 +3693,7 @@ function renderTut(keepTrayScroll){
   var prevTrayScroll=0;
   {var _psc=document.getElementById("tut-tray-scroll");if(_psc)prevTrayScroll=_psc.scrollTop}
   var tray=$("#tut-tray");
-  tray.innerHTML='<span class="tray-label">教學題牌卡<br /><span class="tray-sub">上下滑捲動；往左拖進格子，不能請求的不用擺</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tut-tray-scroll"></div><div class="tray-sbar" id="tut-tray-sbar" role="scrollbar" aria-label="教學題牌卡捲動拉桿" aria-controls="tut-tray-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tut-tray-thumb"></div></div></div>';
+  tray.innerHTML='<span class="tray-label">教學題牌卡<br /><span class="tray-sub">輕按變深綠色加黃框就能拖；上下滑捲動，不能請求的不用擺</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tut-tray-scroll"></div><div class="tray-sbar" id="tut-tray-sbar" role="scrollbar" aria-label="教學題牌卡捲動拉桿" aria-controls="tut-tray-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tut-tray-thumb"></div></div></div>';
   var scT=$("#tut-tray-scroll");
   var tutOrder=tutOrderState.slice().sort(function(a,b){
     return ((tutPlace[b]==null)?1:0)-((tutPlace[a]==null)?1:0);
@@ -3778,7 +3833,7 @@ function pickSit(i){
   $("#sitbanner").innerHTML="<b>情境題 "+(i+1)+"</b>　"+SITS[i].t;
   var _sm=$("#score3-max"); if(_sm)_sm.textContent=S3_MAX[s3Round];
   s3Order=shuffle(CLAIMS.map(function(_,i){return i}));
-  renderSitGrid(); renderS3(); startCountdown("t3",$("#timer3"),function(){doScoreS3()});
+  renderSitGrid(); renderS3(); startCountdown("t3",$("#timer3"),function(){onTimeUp(3)});
   /* Land on the play area itself: the sticky situation banner tucks
      under the score bar, and left zones, right cards and the check
      button are all in one screen (the play area's scroll-margin
@@ -3810,7 +3865,7 @@ function renderS3(keepTrayScroll){
   var prevTrayScroll=0;
   {var _psc=document.getElementById("tray3-scroll");if(_psc)prevTrayScroll=_psc.scrollTop}
   var tray=$("#tray3");
-  tray.innerHTML='<span class="tray-label">請求項目牌卡共 20 張<br /><span class="tray-sub">上下滑捲動；往左拖進格子，不能請求的不用擺</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tray3-scroll"></div><div class="tray-sbar" id="tray3-sbar" role="scrollbar" aria-label="請求項目牌卡捲動拉桿" aria-controls="tray3-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tray3-thumb"></div></div></div>';
+  tray.innerHTML='<span class="tray-label">請求項目牌卡共 20 張<br /><span class="tray-sub">輕按變深綠色加黃框就能拖；上下滑捲動，不能請求的不用擺</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tray3-scroll"></div><div class="tray-sbar" id="tray3-sbar" role="scrollbar" aria-label="請求項目牌卡捲動拉桿" aria-controls="tray3-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tray3-thumb"></div></div></div>';
   var sc3=$("#tray3-scroll");
   var sorted3=s3Order.slice().sort(function(a,b){
     return ((s3Place[b]==null)?1:0)-((s3Place[a]==null)?1:0);
@@ -3924,6 +3979,8 @@ $$("#board3 .zone3").forEach(function(z){
   });
 });
 $("#btn-s3-change").addEventListener("click",function(){if(s3Scored)return;s3Sit=null;$("#play3").style.display="none";stopTimer("t3");renderSitGrid();window.scrollTo({top:0,behavior:"smooth"})});
+$("#btn-s3-restart").addEventListener("click",function(){sndSelect();restartStage(3)});
+$("#btn-s3-retry").addEventListener("click",function(){sndSelect();restartStage(3)});
 function doScoreS3(){
   if(s3Scored||s3Sit==null)return;
   s3Scored=true; stopTimer("t3");
@@ -4023,12 +4080,12 @@ $("#mode-practice").addEventListener("click",function(){gameMode="practice";this
 function stopAllTimers(){stopTimer("t1");stopTimer("t2");stopTimer("t3")}
 function goStage(n){
   stopAllTimers(); beep(660,.06);
-  if(n===1){if(s1Scored)resetS1();else{s1Order=shuffle(S1_TYPES.map(function(_,i){return i}));renderS1()} showView("view-s1"); startCountdown("t1",$("#timer1"),doScoreS1);
+  if(n===1){if(s1Scored)resetS1();else{s1Order=shuffle(S1_TYPES.map(function(_,i){return i}));renderS1()} showView("view-s1"); startCountdown("t1",$("#timer1"),function(){onTimeUp(1)});
     /* Land on the play area itself (board + tray + check button in one
        screen on a laptop), not on the long instructions above it —
        the player can scroll up to re-read them any time. */
     setTimeout(function(){var _p=document.querySelector(".s1-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});if(typeof updateTray1Thumb==="function")updateTray1Thumb();updateZoneBars()},30); return}
-  if(n===2){if(s2Scored)resetS2();else{s2Order=shuffle(S2_DOCS.slice());renderS2()} showView("view-s2"); startCountdown("t2",$("#timer2"),doScoreS2);
+  if(n===2){if(s2Scored)resetS2();else{s2Order=shuffle(S2_DOCS.slice());renderS2()} showView("view-s2"); startCountdown("t2",$("#timer2"),function(){onTimeUp(2)});
     /* Land on the play area itself: left slots, right cards and the
        check button all in one screen, cards visible right away. */
     setTimeout(function(){var _p=document.querySelector(".s2-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});if(typeof updateTray2Thumb==="function")updateTray2Thumb()},30); return}
@@ -4038,7 +4095,7 @@ function goStage(n){
      key off card indices, so reordering the tray never disturbs a round in progress.) */
   showView("view-s3");
   tutOrderState=shuffle(TUT.map(function(_,i){return i})); renderTut();
-  if(s3Sit!=null&&!s3Scored){s3Order=shuffle(CLAIMS.map(function(_,i){return i}));renderS3();startCountdown("t3",$("#timer3"),function(){doScoreS3()});
+  if(s3Sit!=null&&!s3Scored){s3Order=shuffle(CLAIMS.map(function(_,i){return i}));renderS3();startCountdown("t3",$("#timer3"),function(){onTimeUp(3)});
     /* Re-entering mid-round lands back on the play area: banner, left
        zones, right cards and the check button in one screen. */
     setTimeout(function(){syncS3BannerH();var _p=document.querySelector(".s3-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});updateTray3Thumb();updateZoneBars()},30)}
@@ -4064,7 +4121,7 @@ $("#btn-again").addEventListener("click",function(){
   resetS1(); resetS2();
   S.s3=[null,null,null]; s3Round=0; s3Sit=null; s3Used={}; s3Place={}; s3PlaceSeq={}; s3Sel=null; s3Scored=false;
   $("#play3").style.display="none"; resetTimerEl($("#timer3")); refreshChips(); renderSitGrid();
-  showView("view-s1"); startCountdown("t1",$("#timer1"),doScoreS1);
+  showView("view-s1"); startCountdown("t1",$("#timer1"),function(){onTimeUp(1)});
 });
 
 /* ================= DRAG & DROP (tap-to-place also works) =================
@@ -4801,7 +4858,7 @@ window.setUsageCount=function(n){
      assets/version.txt（Muse 預覽只供 index.html 與 assets/）。
      cb(v)：抓到版號字串；都抓不到 cb('')。 */
   function fetchVersionFile(cb){
-    var paths=['version.txt','data:text/plain;base64,djEuMzcK'];
+    var paths=['version.txt','data:text/plain;base64,djEuMzkK'];
     var i=0;
     (function next(){
       if(i>=paths.length){ cb(''); return; }
