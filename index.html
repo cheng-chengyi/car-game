@@ -1805,12 +1805,70 @@ details.fold>summary:after{font-size:19px}
   .kp-grid{grid-template-columns:1fr 1fr;gap:10px}
   .sample-art{padding:12px 4px}
 }
+
+/* ============================================================
+   上方黃色標題列壓縮（2026-12-12 玩家附手機照片：上面太佔
+   空間，三行把遊戲區擠小了，圈出「總分／獎勵」那行）
+   手機收起狀態改成兩行：第一行大標題（字級不縮），第二行
+   左邊總分／獎勵上下兩小行（字級維持 17px，總高跟按鈕
+   一樣高、不另外佔一行）、右邊回首頁／音效／展開分數三顆
+   按鈕（只縮左右內距，字級與觸控高度不縮）。展開狀態同樣
+   收斂上下內距與列距。平板／桌面也收斂內距與列距，標題
+   大字與 17px 字體下限全部維持。
+   ============================================================ */
+.hud-mini .mini-total,.hud-mini .mini-bonus{white-space:nowrap}
+@media(max-width:640px){
+  .hud.collapsed .hud-in{padding:8px 10px 9px;row-gap:6px;column-gap:6px;align-items:center}
+  .hud.collapsed .hud-mini{display:flex;flex-direction:column;align-items:flex-start;
+    flex:none;margin-left:0;line-height:1.25}
+  .hud.collapsed .mini-sep{display:none}
+  .hud.collapsed .hud-tools{flex:none;flex-wrap:nowrap;margin-left:auto;gap:4px}
+  .hud.collapsed .homebtn,.hud.collapsed .sndbtn,.hud.collapsed .hud-toggle{
+    padding:6px 7px;min-height:42px}
+  .hud:not(.collapsed) .hud-in{padding:8px 10px 9px;row-gap:6px;column-gap:6px}
+  .hud:not(.collapsed) .chip{padding:5px 8px}
+  .hud:not(.collapsed) .homebtn,.hud:not(.collapsed) .sndbtn,.hud:not(.collapsed) .hud-toggle{
+    padding:6px 9px;min-height:42px}
+}
+@media(max-width:380px){
+  .hud.collapsed .hud-in{padding-left:8px;padding-right:8px;column-gap:4px}
+  .hud.collapsed .homebtn,.hud.collapsed .sndbtn,.hud.collapsed .hud-toggle{padding:6px 4px}
+}
+@media(min-width:641px){
+  .hud-in{padding:10px 18px;row-gap:7px}
+  .hud.collapsed .hud-in{padding-top:9px;padding-bottom:9px}
+  .hud .homebtn,.hud .sndbtn,.hud .hud-toggle{padding:7px 13px;min-height:42px}
+  .hud .chip{padding:6px 11px}
+}
+
+/* ============================================================
+   方格配色比照原版車險桌遊大圖（2026-12-12 玩家附第三關
+   照片：「這兩格要比照車險桌遊配色，其他方格也是」）
+   對方（車外的人、別人的車）紅色系底、我方（車內的人、
+   自己的車）藍色系底，不再是近乎白底。底色夠明顯一眼分
+   紅藍，又不深到影響閱讀：標題用深紅／深藍、副標加深，
+   放進去的牌卡（粉紅／綠色）對比清楚。第一關四象限、
+   第三關正式回合＋教學題兩格、首頁配件小圖、教學示意格、
+   正確擺法範例四格全部一致。
+   ============================================================ */
+.zone.out,.zone.other,.zone3.out,.zone3.car{background:#ffd7d7}
+.zone.inn,.zone.own{background:#d3e7fb}
+.zone.out h3,.zone.other h3,.zone3.out h3,.zone3.car h3{color:#c81e1e}
+.zone.inn h3,.zone.own h3{color:#0f5f9e}
+.zone.out .zsub,.zone.other .zsub,.zone3 .zsub{color:#5b4a4f}
+.zone.inn .zsub,.zone.own .zsub{color:#40566b}
+.mini-board span:nth-child(1),.mini-board span:nth-child(3){background:#ffd7d7;color:#c81e1e}
+.mini-board span:nth-child(2),.mini-board span:nth-child(4){background:#d3e7fb;color:#0f5f9e}
+.demo-zone{background:#ffd7d7;color:#c81e1e}
+.ex-grid div{color:#26264f}
+.ex-grid div:nth-child(1),.ex-grid div:nth-child(3){background:#ffd7d7}
+.ex-grid div:nth-child(2),.ex-grid div:nth-child(4){background:#d3e7fb}
 </style>
 </head>
 <body>
 <div class="hud" id="hud"><div class="hud-in">
   <span class="hud-title">你的權利 ‧ 我來守護</span>
-  <span class="hud-mini" id="hud-mini">總分 0 / 100 ‧ 獎勵 +0</span>
+  <span class="hud-mini" id="hud-mini"><span class="mini-total">總分 0/100</span><span class="mini-sep"> ‧ </span><span class="mini-bonus">獎勵 +0</span></span>
   <div class="hud-chips">
     <span class="chip nav" id="chip1" role="button" tabindex="0" title="點此直接前往第一關">第一關 <b>— / 30</b></span>
     <span class="chip nav" id="chip2" role="button" tabindex="0" title="點此直接前往第二關">第二關 <b>— / 20</b></span>
@@ -2566,7 +2624,7 @@ function refreshChips(){
   $("#chip3").innerHTML="第三關 <b>"+(S.s3.every(function(x){return x==null})?"—":s3)+" / 50</b>"; $("#chip3").classList.toggle("done",s3done);
   $("#chipT").innerHTML="總分 <b>"+totalScore()+" / 100</b>";
   $("#chipB").innerHTML="獎勵 <b>+"+S.bonus+"</b>";
-  var _hm=$("#hud-mini"); if(_hm)_hm.textContent="總分 "+totalScore()+" / 100 ‧ 獎勵 +"+S.bonus;
+  var _hm=$("#hud-mini"); if(_hm)_hm.innerHTML='<span class="mini-total">總分 '+totalScore()+'/100</span><span class="mini-sep"> ‧ </span><span class="mini-bonus">獎勵 +'+S.bonus+"</span>";
   ["#rchip1","#rchip2","#rchip3"].forEach(function(id,i){var el=$(id);if(el)el.innerHTML="第"+"一二三"[i]+"回合 <b>"+(S.s3[i]==null?"—":S.s3[i])+" / "+S3_MAX[i]+"</b>"});
 }
 function title1(s){return s<=5?"買錯保險了":s<=10?"要努力":s<=15?"快要變高手":s<=20?"車險難不倒":s<=25?"車險高手":"超級厲害"}
