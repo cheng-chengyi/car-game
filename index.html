@@ -2034,6 +2034,55 @@ button{max-width:100%;white-space:normal;line-height:1.4;text-align:center;min-w
    strict 讓標點不落行首；置中短句/標題/按鈕維持 balance，
    關鍵句另以 .nb 手動斷在標點與語意處。 */
 p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict;text-wrap:pretty}
+
+/* ============================================================
+   第二關左欄溢出修正（2026-12-12 玩家手機截圖：第 8 格
+   「調解書」超出左欄底部、壓到「翻牌對答・看成績」按鈕）
+   真兇：字體下限那段把順序格 min-height 拉到 52px，加上
+   兩段標籤在半欄寬裡各換兩行，左欄內容最小高度（約
+   610px）超過遊戲區列高（矮螢幕／LINE 內建瀏覽器扣掉
+   標題列後只剩約 550px），格子又不許縮小，於是整串往下
+   溢出框外、蓋住按鈕。
+   修法（手機／平板／筆電同一套，字級維持 17px 下限、
+   左右仍各佔一半、上下切齊等高）：
+   1) 左欄收緊：格距 4px、格子上下內距 2px、編號圓 26px、
+      段落標籤內距收斂，內容最小高度先降下來。
+   2) 遊戲區給足最小高度（依寬度分三級，含兩段標籤換行
+      與空格提示換兩行的最壞情況）：螢幕夠高時照舊鎖在
+      一個畫面內；螢幕太矮時遊戲區寧可比畫面高、整頁捲
+      動，也絕不讓格子溢出框外。右欄牌卡區跟著等高拉齊，
+      卡片在欄內捲動。
+   3) 左欄 overflow:hidden 收尾：就算字體量測有誤差，
+      內容也只會收在框內，永遠不壓到下方按鈕；按鈕列
+      是 grid 的獨立一列，完整顯示、不被遮。
+   ============================================================ */
+.s2-play{grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:stretch;min-height:604px}
+.s2-play .slots,#tray2{align-self:stretch;min-height:0}
+.s2-play .slots{gap:4px;padding:8px 6px;overflow:hidden}
+.s2-play .slot{flex:1 1 0;min-height:44px;padding:2px 6px;gap:5px}
+.s2-play .slot .num{width:26px;height:26px}
+.s2-play .slot .dcard,.s2-play .slot .empty{line-height:1.22}
+.s2-play .slot-group{margin:2px 0 0;gap:3px 8px}
+.s2-play .slot-group:first-child{margin-top:0}
+.s2-play .slot-group .sg-tag{padding:2px 10px;line-height:1.25}
+#tray2{overflow:hidden}
+.s2-actionbar{position:relative;z-index:1}
+#btn-s2-check2{min-height:52px}
+@media(max-width:640px){
+  /* 手機半欄：段落標籤各兩行、長文件名兩行、空格提示
+     兩行，全算進去左欄約 560px＋按鈕列，給 636px。 */
+  .s2-play{min-height:636px}
+}
+@media(max-width:380px){
+  /* 極窄手機：第一段標籤可能三行，再多留一截。 */
+  .s2-play{min-height:656px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  /* 矮橫式（手機橫放／小筆電）：寬度夠、標籤一行，
+     604px 已足夠，維持既有 600px 列高不溢出。 */
+  .s2-play{min-height:604px}
+}
 </style>
 </head>
 <body>
@@ -2610,7 +2659,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.18</div>
+  <div class="app-version" id="appVersion">v1.19</div>
 </section>
 
 </div>
