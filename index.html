@@ -2083,6 +2083,52 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
      604px 已足夠，維持既有 600px 列高不溢出。 */
   .s2-play{min-height:604px}
 }
+
+/* ============================================================
+   左邊格子拉桿＋拖入順序（2026-12-12 玩家附第三關照片：
+   左邊兩格牌卡變多時要有拉桿上下滑看還有什麼牌，牌卡依
+   拖進來的順序排列、越晚拖進來的放那一格最下面；第一關
+   左邊四格同樣處理）
+   1) 每一格（第一關四格、第三關車外的人／別人的車）裡的
+      牌卡區各自獨立捲動，右邊有一支跟牌卡區同款、看得
+      見的粗拉桿：卡片多到溢出格子時才出現，把手可以直
+      接拖、點軌道上下翻頁，位置即時對應捲到哪裡。格子
+      標題與說明固定不動，只有格子裡的卡在滑。牌卡區右
+      邊預留拉桿寬度，拉桿出現時卡片不會跳位、也不會被
+      拉桿蓋住。原生捲軸隱藏（iOS 本來就看不見），只留
+      這支拉桿。
+   2) 第一關手機版大圖原本依內容無限長高，現在格子裡的
+      牌卡區高度封頂、超出就格內捲動，大圖不再被卡片
+      撐長，下方牌卡區與按鈕位置穩定。筆電版大圖本來就
+      鎖在一個畫面高，格內捲動照舊。
+   3) 順序由 JS 記錄每次拖入／點入的先後（renderS1／
+      renderS3 依序號排），最新拖進來的排在該格最後
+      （最下面），而且該格自動捲到底讓它看得見；其他格
+      的捲動位置不被打擾。
+   ============================================================ */
+.zscrollwrap{position:relative;flex:1 1 auto;min-height:0;min-width:0;display:flex}
+#board1 .zscrollwrap{z-index:2}
+#board1 .zone{display:flex;flex-direction:column}
+#board1 .zone h3,#board1 .zone .zsub{flex:0 0 auto}
+#board1 .zcards{flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-content:flex-start;
+  padding:3px 24px 5px 3px;scrollbar-width:none}
+#board3 .zcards{padding:3px 24px 5px 3px;scrollbar-width:none}
+#board1 .zcards::-webkit-scrollbar,#board3 .zcards::-webkit-scrollbar{display:none}
+/* 拉桿預留寬讓格子變窄：長險種名稱改換行完整顯示，不用省略號截斷 */
+#board1 .pcard.placed{white-space:normal}
+#board1 .pcard.placed span{flex:1 1 auto;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+@media(max-width:899px){
+  #board1 .zcards{max-height:158px}
+}
+.zone-sbar{top:2px;bottom:2px;right:2px;width:16px;z-index:3;display:none}
+#board1 .zone-sbar{background:color-mix(in srgb,var(--pink-line) 38%,#fff)}
+#board1 .zone-thumb{background:var(--pink-deep)}
+@media (prefers-color-scheme: dark){#board1 .zone-sbar{background:rgba(255,255,255,.14)}}
+@media (hover:hover) and (pointer:fine){
+  .zone-sbar{width:18px}
+  #board1 .zcards{overscroll-behavior:auto}
+}
 </style>
 </head>
 <body>
@@ -2338,10 +2384,10 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
 
   <div class="s1-play">
   <div class="board" id="board1">
-    <div class="zone out" data-zone="out"><h3>車外的人</h3><div class="zsub">對方・含駕駛、乘客、行人</div><div class="zcards"></div></div>
-    <div class="zone inn" data-zone="inn"><h3>車內的人</h3><div class="zsub">我方・駕駛與乘客都算</div><div class="zcards"></div></div>
-    <div class="zone other" data-zone="other"><h3>別人的車</h3><div class="zsub">對方・車與其他財產</div><div class="zcards"></div></div>
-    <div class="zone own" data-zone="own"><h3>自己的車</h3><div class="zsub">我方・自己的車</div><div class="zcards"></div></div>
+    <div class="zone out" data-zone="out"><h3>車外的人</h3><div class="zsub">對方・含駕駛、乘客、行人</div><div class="zscrollwrap"><div class="zcards"></div><div class="tray-sbar zone-sbar" role="scrollbar" aria-label="車外的人格子牌卡捲動拉桿" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb zone-thumb"></div></div></div></div>
+    <div class="zone inn" data-zone="inn"><h3>車內的人</h3><div class="zsub">我方・駕駛與乘客都算</div><div class="zscrollwrap"><div class="zcards"></div><div class="tray-sbar zone-sbar" role="scrollbar" aria-label="車內的人格子牌卡捲動拉桿" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb zone-thumb"></div></div></div></div>
+    <div class="zone other" data-zone="other"><h3>別人的車</h3><div class="zsub">對方・車與其他財產</div><div class="zscrollwrap"><div class="zcards"></div><div class="tray-sbar zone-sbar" role="scrollbar" aria-label="別人的車格子牌卡捲動拉桿" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb zone-thumb"></div></div></div></div>
+    <div class="zone own" data-zone="own"><h3>自己的車</h3><div class="zsub">我方・自己的車</div><div class="zscrollwrap"><div class="zcards"></div><div class="tray-sbar zone-sbar" role="scrollbar" aria-label="自己的車格子牌卡捲動拉桿" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb zone-thumb"></div></div></div></div>
     <div class="center-dot">汽車<br />保險</div>
   </div>
 
@@ -2496,8 +2542,8 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     <div class="sitbanner" id="sitbanner"></div>
     <div class="s3-play">
     <div class="board3" id="board3">
-      <div class="zone3 out" data-z3="O"><h3>車外的人</h3><div class="zsub">人身項目，如醫療費</div><div class="zcards"></div></div>
-      <div class="zone3 car" data-z3="C"><h3>別人的車</h3><div class="zsub">財物項目，如車輛毀損</div><div class="zcards"></div></div>
+      <div class="zone3 out" data-z3="O"><h3>車外的人</h3><div class="zsub">人身項目，如醫療費</div><div class="zscrollwrap"><div class="zcards"></div><div class="tray-sbar zone-sbar" role="scrollbar" aria-label="車外的人格子牌卡捲動拉桿" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb zone-thumb"></div></div></div></div>
+      <div class="zone3 car" data-z3="C"><h3>別人的車</h3><div class="zsub">財物項目，如車輛毀損</div><div class="zscrollwrap"><div class="zcards"></div><div class="tray-sbar zone-sbar" role="scrollbar" aria-label="別人的車格子牌卡捲動拉桿" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb zone-thumb"></div></div></div></div>
     </div>
     <div class="tray" id="tray3"><span class="tray-label">賠償請求牌卡共 20 張</span></div>
     <div class="s3-actionbar">
@@ -2659,7 +2705,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.19</div>
+  <div class="app-version" id="appVersion">v1.20</div>
 </section>
 
 </div>
@@ -2970,6 +3016,76 @@ S1_TYPES.forEach(function(t,i){s1Sel[i]=[]});
    reset / re-entry (resetS1, goStage), never inside renderS1, so
    clicking or placing a card mid-play never reshuffles under the player. */
 var s1Order=shuffle(S1_TYPES.map(function(_,i){return i}));
+/* Placement order inside each zone (stage 1 four zones + stage 3 two
+   zones): every drag-in / tap-in stamps the card with a rising
+   sequence number, and the zone renders its cards in that order —
+   the later a card was dragged in, the lower it sits in the zone
+   (the newest card is always last, at the very bottom). Moving a
+   card to another zone re-stamps it, so it lands at the bottom of
+   its new zone. s1ScrollZone / s3ScrollZone name the zone that just
+   received a card, so only that zone auto-scrolls to its bottom on
+   the next render; every other zone keeps its scroll position. */
+var s1PlaceSeq={}, s1SeqCounter=0, s1ScrollZone=null;
+function markS1Placed(i,zone){s1PlaceSeq[i+":"+zone]=++s1SeqCounter;s1ScrollZone=zone}
+function unmarkS1Placed(i,zone){delete s1PlaceSeq[i+":"+zone]}
+/* Zone card-area sliders （拉桿）: same mechanism as the tray sliders —
+   each zone's cards scroll inside its own .zcards, the chunky handle
+   on the right appears only when the cards overflow the zone, can be
+   dragged directly, and its size/position mirror the scroll. The
+   zones are static HTML (never rebuilt), so the listeners are wired
+   once here; renders only refresh the thumbs via updateZoneBars(). */
+function updateZoneBar(wrap){
+  var sc=wrap.querySelector(".zcards"),bar=wrap.querySelector(".zone-sbar"),thumb=wrap.querySelector(".zone-thumb");
+  if(!sc||!bar||!thumb)return;
+  var sh=sc.scrollHeight,ch=sc.clientHeight;
+  if(ch===0)return; /* stage hidden: leave the handle as-is, refresh on entry */
+  if(sh<=ch+2){bar.style.display="none";return}
+  bar.style.display="block";
+  var bh=bar.clientHeight, th=Math.max(34,Math.round(ch/sh*bh)), maxTop=bh-th;
+  var top=maxTop>0?Math.round(sc.scrollTop/(sh-ch)*maxTop):0;
+  thumb.style.height=th+"px"; thumb.style.transform="translateY("+top+"px)";
+  bar.setAttribute("aria-valuenow",String(Math.round(sc.scrollTop/(sh-ch)*100)));
+}
+var _zoneBarRAF=null;
+function updateZoneBars(){
+  if(_zoneBarRAF)return;
+  _zoneBarRAF=requestAnimationFrame(function(){
+    _zoneBarRAF=null;
+    $$(".zscrollwrap").forEach(updateZoneBar);
+  });
+}
+$$(".zscrollwrap").forEach(function(wrap){
+  var sc=wrap.querySelector(".zcards"),bar=wrap.querySelector(".zone-sbar"),thumb=wrap.querySelector(".zone-thumb");
+  if(!sc||!bar||!thumb)return;
+  sc.addEventListener("scroll",function(){scheduleThumb("zone"+wrap.parentNode.className,function(){updateZoneBar(wrap)})},{passive:true});
+  var drag=null;
+  thumb.addEventListener("pointerdown",function(e){
+    e.preventDefault(); e.stopPropagation();
+    drag={y:e.clientY,st:sc.scrollTop};
+    try{thumb.setPointerCapture(e.pointerId)}catch(err){}
+  });
+  thumb.addEventListener("pointermove",function(e){
+    if(!drag)return;
+    var sh=sc.scrollHeight,ch=sc.clientHeight,track=bar.clientHeight-thumb.offsetHeight;
+    if(track<=0||sh<=ch)return;
+    sc.scrollTop=drag.st+(e.clientY-drag.y)/track*(sh-ch);
+  });
+  function endDrag(){drag=null}
+  thumb.addEventListener("pointerup",endDrag);
+  thumb.addEventListener("pointercancel",endDrag);
+  bar.addEventListener("pointerdown",function(e){
+    e.stopPropagation();
+    if(e.target===thumb)return;
+    var r=thumb.getBoundingClientRect();
+    var dir=(e.clientY<r.top)?-1:1;
+    sc.scrollTop+=dir*sc.clientHeight*0.8;
+  });
+  /* Pulling the handle must never count as tapping the zone
+     (which would place / remove a card). */
+  bar.addEventListener("click",function(e){e.stopPropagation()});
+});
+window.addEventListener("resize",updateZoneBars);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(updateZoneBars);
 
 function renderS1(){
   /* Keep the tray scroll position across re-renders: placing a card
@@ -3017,9 +3133,13 @@ function renderS1(){
     sc1.appendChild(b);
   });
   $$("#board1 .zone").forEach(function(z){
-    var zone=z.getAttribute("data-zone"),box=$(".zcards",z); box.innerHTML="";
-    S1_TYPES.forEach(function(t,i){
-      if(s1Sel[i].indexOf(zone)<0)return;
+    var zone=z.getAttribute("data-zone"),box=$(".zcards",z),prevZoneScroll=box.scrollTop; box.innerHTML="";
+    /* Cards in drag-in order: earliest on top, latest at the bottom. */
+    var placed1=S1_TYPES.map(function(t,i){return i})
+      .filter(function(i){return s1Sel[i].indexOf(zone)>=0})
+      .sort(function(a,b){return (s1PlaceSeq[a+":"+zone]||0)-(s1PlaceSeq[b+":"+zone]||0)});
+    placed1.forEach(function(i){
+      var t=S1_TYPES[i];
       var b=document.createElement("button");
       b.className="pcard placed"+(s1Scored?(t.zones.indexOf(zone)>=0?" ok":" bad"):"");
       b.innerHTML=iconHTML(t.icon)+"<span>"+t.name+"</span>";
@@ -3032,7 +3152,12 @@ function renderS1(){
       b.addEventListener("click",function(){if(s1Scored)return;s1Cur=i;toggleZone1(zone)});
       box.appendChild(b);
     });
+    /* The zone that just received a card scrolls to its bottom so the
+       newest card (last in drag-in order) is in view; other zones
+       keep wherever the player had scrolled them. */
+    box.scrollTop=(zone===s1ScrollZone)?box.scrollHeight:prevZoneScroll;
   });
+  s1ScrollZone=null;
   var untouched=S1_TYPES.filter(function(t,i){return s1Sel[i].length===0}).length, btn=$("#btn-s1-check");
   if(!s1Scored){btn.disabled=untouched>0;btn.textContent=untouched>0?("翻牌對答（還有 "+untouched+" 張卡沒選格子）"):"翻牌對答 ‧ 看成績";}
   /* The always-visible action bar under the play area is now just the
@@ -3051,6 +3176,7 @@ function renderS1(){
   }
   if(prevTrayScroll1)sc1.scrollTop=prevTrayScroll1;
   initTray1Scroll();
+  updateZoneBars();
 }
 /* Stage-1 card tray slider: same mechanism as the stage-3 tray — the
    8 insurance cards (12 copies in total) scroll inside .tray-scroll
@@ -3112,17 +3238,18 @@ function sameSet(a,b){return a.length===b.length&&a.every(function(x){return b.i
 function toggleZone1(zone){
   if(s1Cur==null||s1Scored)return;
   var arr=s1Sel[s1Cur],ix=arr.indexOf(zone);
-  if(ix>=0)arr.splice(ix,1); else arr.push(zone);
+  if(ix>=0){arr.splice(ix,1);unmarkS1Placed(s1Cur,zone)}
+  else{arr.push(zone);markS1Placed(s1Cur,zone)}
   renderS1(); sndSnap();
 }
 function markTargets(){$$("#board1 .zone").forEach(function(z){z.classList.toggle("sel-target",s1Cur!=null)})}
 $$("#board1 .zone").forEach(function(z){
   z.addEventListener("click",function(e){
-    if(e.target.closest(".pcard"))return;
+    if(e.target.closest(".pcard,.zone-sbar"))return;
     toggleZone1(z.getAttribute("data-zone"));
   });
 });
-$("#btn-s1-clear").addEventListener("click",function(){if(s1Scored)return;S1_TYPES.forEach(function(t,i){s1Sel[i]=[]});s1Cur=null;markTargets();renderS1()});
+$("#btn-s1-clear").addEventListener("click",function(){if(s1Scored)return;S1_TYPES.forEach(function(t,i){s1Sel[i]=[]});s1PlaceSeq={};s1Cur=null;markTargets();renderS1()});
 $("#btn-example").addEventListener("click",function(){$("#example-panel").classList.toggle("on")});
 $("#btn-example-close").addEventListener("click",function(){$("#example-panel").classList.remove("on");var r=$("#board1").getBoundingClientRect();window.scrollTo({top:r.top+window.scrollY-90,behavior:"smooth"})});
 function doScoreS1(){
@@ -3161,7 +3288,7 @@ function doScoreS1(){
 }
 $("#btn-s1-check").addEventListener("click",doScoreS1);
 $("#btn-s1-check2").addEventListener("click",function(){if(s1Scored){goStage(2)}else{doScoreS1()}});
-function resetS1(){S1_TYPES.forEach(function(t,i){s1Sel[i]=[]});s1Cur=null;s1Scored=false;s1Order=shuffle(S1_TYPES.map(function(_,i){return i}));S.s1=null;refreshChips();
+function resetS1(){S1_TYPES.forEach(function(t,i){s1Sel[i]=[]});s1PlaceSeq={};s1Cur=null;s1Scored=false;s1Order=shuffle(S1_TYPES.map(function(_,i){return i}));S.s1=null;refreshChips();
   $("#result1").classList.remove("on");resetTimerEl($("#timer1"));markTargets();renderS1()}
 $("#btn-s1-retry").addEventListener("click",function(){resetS1();startCountdown("t1",$("#timer1"),doScoreS1);window.scrollTo({top:0,behavior:"smooth"})});
 
@@ -3377,6 +3504,11 @@ var SITS=[
 ];
 var ANS_LABEL={O:"車外的人",C:"別人的車",X:"✕ 不能請求"};
 var s3Round=0, s3Sit=null, s3Place={}, s3Sel=null, s3Scored=false, s3Used={};
+/* Drag-in order inside the two zones (see s1PlaceSeq): the later a
+   claim card is dragged in, the lower it sits in that zone. */
+var s3PlaceSeq={}, s3SeqCounter=0, s3ScrollZone=null;
+function placeS3(idx,zone){s3Place[idx]=zone;s3PlaceSeq[idx]=++s3SeqCounter;s3ScrollZone=zone}
+function unplaceS3(idx){delete s3Place[idx];delete s3PlaceSeq[idx]}
 /* Tray display order for stage 3: a shuffled list of CLAIMS indices.
    Placements (s3Place) and answers key off the original index, so
    shuffling only changes the order the 20 claim cards appear in the
@@ -3536,7 +3668,7 @@ function pickRandomSit(){
   pickSit(pool[Math.floor(Math.random()*pool.length)]);
 }
 function pickSit(i){
-  s3Sit=i; s3Place={}; s3Sel=null; s3Scored=false;
+  s3Sit=i; s3Place={}; s3PlaceSeq={}; s3Sel=null; s3Scored=false;
   $("#play3").style.display="block"; $("#result3").classList.remove("on");
   $("#sitbanner").innerHTML="<b>情境題 "+(i+1)+"</b>　"+SITS[i].t;
   var _sm=$("#score3-max"); if(_sm)_sm.textContent=S3_MAX[s3Round];
@@ -3547,7 +3679,7 @@ function pickSit(i){
      button are all in one screen (the play area's scroll-margin
      already accounts for the banner height). Same for all 9
      situations and every round — they share this one layout. */
-  setTimeout(function(){syncS3BannerH(); var _p=document.querySelector(".s3-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});updateTray3Thumb()},60);
+  setTimeout(function(){syncS3BannerH(); var _p=document.querySelector(".s3-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});updateTray3Thumb();updateZoneBars()},60);
 }
 /* The stage-3 board sticks under the sticky question banner; measure the
    banner's real height (it wraps differently per question and width) so
@@ -3599,22 +3731,29 @@ function renderS3(keepTrayScroll){
   });
   if(prevTrayScroll)sc3.scrollTop=prevTrayScroll;
   $$("#board3 .zone3").forEach(function(z){
-    var zone=z.getAttribute("data-z3"),box=$(".zcards",z); box.innerHTML="";
-    CLAIMS.forEach(function(c,idx){
-      if(s3Place[idx]!==zone)return;
+    var zone=z.getAttribute("data-z3"),box=$(".zcards",z),prevZoneScroll=box.scrollTop; box.innerHTML="";
+    /* Cards in drag-in order: earliest on top, latest at the bottom. */
+    var placed3=CLAIMS.map(function(c,idx){return idx})
+      .filter(function(idx){return s3Place[idx]===zone})
+      .sort(function(a,b){return (s3PlaceSeq[a]||0)-(s3PlaceSeq[b]||0)});
+    placed3.forEach(function(idx){
+      var c=CLAIMS[idx];
       var b=document.createElement("button");
       b.className="ccard placed";
       if(s3Scored)b.className+=" "+(SITS[s3Sit].a[idx]===zone?"ok":"bad");
       b.textContent=c.n;
       b.setAttribute("data-drag","s3c:"+idx);
-      b.addEventListener("click",function(){if(s3Scored)return;delete s3Place[idx];renderS3()});
+      b.addEventListener("click",function(){if(s3Scored)return;unplaceS3(idx);renderS3()});
       box.appendChild(b);
     });
     /* The zone frame and its title never move; if many cards pile into
-       one zone, only the cards inside it scroll — keep the newest
-       placement in view. */
-    box.scrollTop=box.scrollHeight;
+       one zone, only the cards inside it scroll (with its own 拉桿 on
+       the right). The zone that just received a card scrolls to its
+       bottom so the newest card is in view; the other zone keeps
+       wherever the player had scrolled it. */
+    box.scrollTop=(zone===s3ScrollZone)?box.scrollHeight:prevZoneScroll;
   });
+  s3ScrollZone=null;
   /* New rule: only claimable cards are placed. A card left in the tray
      counts as 「不能請求」, so the check button no longer waits for all
      20 cards to be moved — it unlocks once at least one card is placed
@@ -3622,6 +3761,7 @@ function renderS3(keepTrayScroll){
   var done=Object.keys(s3Place).length,btn=$("#btn-s3-check");
   if(!s3Scored){btn.disabled=done===0;btn.textContent=done===0?"對答看解答（先擺一張卡）":("對答看解答（已擺 "+done+" 張）");}
   initTray3Scroll();
+  updateZoneBars();
 }
 /* Stage-3 card tray slider: the label above the tray stays fixed and
    only the 20 claim cards scroll, inside .tray-scroll. The chunky
@@ -3674,8 +3814,8 @@ function markTargets3(){$$("#board3 .zone3").forEach(function(z){z.classList.tog
 $$("#board3 .zone3").forEach(function(z){
   z.addEventListener("click",function(e){
     if(s3Scored||s3Sel==null)return;
-    if(e.target.closest(".ccard"))return;
-    s3Place[s3Sel]=z.getAttribute("data-z3"); s3Sel=null; markTargets3(); renderS3(); sndSnap();
+    if(e.target.closest(".ccard,.zone-sbar"))return;
+    placeS3(s3Sel,z.getAttribute("data-z3")); s3Sel=null; markTargets3(); renderS3(); sndSnap();
   });
 });
 $("#btn-s3-change").addEventListener("click",function(){if(s3Scored)return;s3Sit=null;$("#play3").style.display="none";stopTimer("t3");renderSitGrid();window.scrollTo({top:0,behavior:"smooth"})});
@@ -3780,7 +3920,7 @@ function goStage(n){
     /* Land on the play area itself (board + tray + check button in one
        screen on a laptop), not on the long instructions above it —
        the player can scroll up to re-read them any time. */
-    setTimeout(function(){var _p=document.querySelector(".s1-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});if(typeof updateTray1Thumb==="function")updateTray1Thumb()},30); return}
+    setTimeout(function(){var _p=document.querySelector(".s1-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});if(typeof updateTray1Thumb==="function")updateTray1Thumb();updateZoneBars()},30); return}
   if(n===2){if(s2Scored)resetS2();else{s2Order=shuffle(S2_DOCS.slice());renderS2()} showView("view-s2"); startCountdown("t2",$("#timer2"),doScoreS2);
     /* Land on the play area itself: left slots, right cards and the
        check button all in one screen, cards visible right away. */
@@ -3794,7 +3934,7 @@ function goStage(n){
   if(s3Sit!=null&&!s3Scored){s3Order=shuffle(CLAIMS.map(function(_,i){return i}));renderS3();startCountdown("t3",$("#timer3"),function(){doScoreS3()});
     /* Re-entering mid-round lands back on the play area: banner, left
        zones, right cards and the check button in one screen. */
-    setTimeout(function(){syncS3BannerH();var _p=document.querySelector(".s3-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});updateTray3Thumb()},30)}
+    setTimeout(function(){syncS3BannerH();var _p=document.querySelector(".s3-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});updateTray3Thumb();updateZoneBars()},30)}
 }
 $("#btn-start").addEventListener("click",function(){sendGameEvent("start");goStage(1)});
 var _d1=$("#btn-direct-1"),_d2=$("#btn-direct-2"),_d3=$("#btn-direct-3");
@@ -3815,7 +3955,7 @@ $("#btn-to-s2").addEventListener("click",function(){goStage(2)});
 $("#btn-to-s3").addEventListener("click",function(){goStage(3)});
 $("#btn-again").addEventListener("click",function(){
   resetS1(); resetS2();
-  S.s3=[null,null,null]; s3Round=0; s3Sit=null; s3Used={}; s3Place={}; s3Sel=null; s3Scored=false;
+  S.s3=[null,null,null]; s3Round=0; s3Sit=null; s3Used={}; s3Place={}; s3PlaceSeq={}; s3Sel=null; s3Scored=false;
   $("#play3").style.display="none"; resetTimerEl($("#timer3")); refreshChips(); renderSitGrid();
   showView("view-s1"); startCountdown("t1",$("#timer1"),doScoreS1);
 });
@@ -4119,17 +4259,18 @@ function handleDrop(kind,target){
     var z=target.closest("#board1 .zone");
     if(z){
       var dz=z.getAttribute("data-zone");
-      if(srcZone===dz){s1Cur=+id;renderS1();markTargets();return true}
+      if(srcZone===dz){markS1Placed(+id,dz);s1Cur=+id;renderS1();markTargets();return true}
       /* dragging a placed card to a different zone MOVES it: the old zone
          is removed, the new zone is added — a wrong placement can be fixed
          in one drag instead of cancel-and-redo */
-      if(srcZone){var si=s1Sel[+id].indexOf(srcZone);if(si>=0)s1Sel[+id].splice(si,1)}
+      if(srcZone){var si=s1Sel[+id].indexOf(srcZone);if(si>=0)s1Sel[+id].splice(si,1);unmarkS1Placed(+id,srcZone)}
       if(s1Sel[+id].indexOf(dz)<0)s1Sel[+id].push(dz);
+      markS1Placed(+id,dz);
       s1Cur=+id;renderS1();markTargets();sndFlip();popLast(z.querySelector(".zcards"));return true;
     }
     /* dragging a placed card back down to the tray cancels just that zone */
     if(type==="s1c"&&target.closest("#tray1")){
-      var ri=s1Sel[+id].indexOf(srcZone);if(ri>=0)s1Sel[+id].splice(ri,1);
+      var ri=s1Sel[+id].indexOf(srcZone);if(ri>=0)s1Sel[+id].splice(ri,1);unmarkS1Placed(+id,srcZone);
       s1Cur=+id;renderS1();markTargets();sndReturn();return true;
     }
   }
@@ -4155,8 +4296,8 @@ function handleDrop(kind,target){
   if(type==="s3t"||type==="s3c"){
     if(s3Scored)return false;
     var z3=target.closest("#board3 .zone3");
-    if(z3){s3Place[+id]=z3.getAttribute("data-z3");s3Sel=null;markTargets3();renderS3();sndSnap();popLast(z3.querySelector(".zcards"));return true}
-    if(type==="s3c"&&target.closest("#tray3")){delete s3Place[+id];renderS3();sndSnap();return true}
+    if(z3){placeS3(+id,z3.getAttribute("data-z3"));s3Sel=null;markTargets3();renderS3();sndSnap();popLast(z3.querySelector(".zcards"));return true}
+    if(type==="s3c"&&target.closest("#tray3")){unplaceS3(+id);renderS3();sndSnap();return true}
   }
   if(type==="tut"||type==="tutc"){
     if(tutDone)return false;
