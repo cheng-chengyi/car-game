@@ -1888,6 +1888,7 @@ details.fold>summary:after{font-size:19px}
 .feedback{margin-top:28px;text-align:center}
 .feedback h2{margin:0 0 6px}
 .feedback p{margin:0 auto 14px;max-width:640px}
+.feedback p.feedback-intro{margin:14px auto 0} /* v1.38：意見回饋按鍵移到說明文字上方 */
 .feedback-open{font-size:20px;font-weight:900;padding:14px 38px;min-height:56px}
 .app-version{font-size:17px;font-weight:800;color:var(--ink-soft);margin-top:14px}
 .feedback-form{margin-top:18px;text-align:left}
@@ -2744,8 +2745,8 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
 <!-- ============ 意見回饋（遊戲最下方，每一關都看得到） ============ -->
 <section class="cardbox feedback" id="feedback" aria-labelledby="feedback-title">
   <h2 id="feedback-title">意見回饋</h2>
-  <p><span class="nb">玩的時候有問題、看不懂，</span><span class="nb">或想到更好的玩法，</span><span class="nb">都寫給我們。</span><span class="nb">也可以附上截圖，</span><span class="nb">最多三張。</span></p>
   <button class="tbtn primary feedback-open" id="btn-feedback-open" type="button" aria-expanded="false" aria-controls="feedback-form">意見回饋</button>
+  <p class="feedback-intro"><span class="nb">遊戲的時候有遇到問題、看不懂，</span><span class="nb">或想到更好的遊戲方法，</span><span class="nb">都寫給我們。</span><span class="nb">也可以附上截圖，</span><span class="nb">最多三張。</span><span class="nb">管理團隊感謝您的回饋</span></p>
   <form class="feedback-form" id="feedback-form" novalidate hidden>
     <label class="fb-label" for="fb-text">意見內容（最多 2,000 字）</label>
     <textarea class="fb-text" id="fb-text" rows="5" maxlength="2000" placeholder="例：第三關有一張牌卡我看不懂……"></textarea>
@@ -2767,7 +2768,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.37</div>
+  <div class="app-version" id="appVersion">v1.38</div>
 </section>
 
 </div>
