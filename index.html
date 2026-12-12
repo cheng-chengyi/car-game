@@ -2186,8 +2186,8 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
 
 /* ============================================================
    換人遊戲・資料清空（首頁最上方）＋第四關鎖定（v1.24）
-   第四關要完成前三關才解鎖：未解鎖時按鈕變灰、顯示鎖頭與
-   「完成前三關就解鎖」，點了跳提示（不真的 disabled，才能點出提示）；
+   第四關要完成第一關、第二關和第三關任一回合才解鎖（v1.62）：
+   未解鎖時按鈕變灰、顯示鎖頭與解鎖條件，點了跳提示（不真的 disabled，才能點出提示）；
    解鎖後計分卡跳出入口視窗，並顯示解鎖橫幅＋大按鈕。
    ============================================================ */
 .reset-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0}
@@ -2354,7 +2354,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <svg width="86" height="96" viewBox="0 0 100 112" aria-hidden="true"><path d="M50 4 L90 16 V52 C90 80 72 98 50 108 C28 98 10 80 10 52 V16 Z" fill="#12a5b8" stroke="#e8a317" stroke-width="5"/><path d="M50 16 L79 25 V52 C79 72 66 86 50 94 C34 86 21 72 21 52 V25 Z" fill="#7fd4e6"/><circle cx="38" cy="48" r="5" fill="#083f52"/><circle cx="62" cy="48" r="5" fill="#083f52"/><path d="M36 64 Q50 76 64 64" stroke="#083f52" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="29" cy="59" r="4.5" fill="#f2a9c6"/><circle cx="71" cy="59" r="4.5" fill="#f2a9c6"/><path d="M50 24 l3.2 6.6 7.3 1 -5.3 5.1 1.3 7.2 -6.5 -3.4 -6.5 3.4 1.3 -7.2 -5.3 -5.1 7.3 -1 Z" fill="#e8a317"/></svg>
       <p><span class="nb">跟我一起來闖三關！</span><span class="nb">人受傷就是衍生後續費用，</span><span class="nb">財物損失就歸類財損，</span><span class="nb">牌卡要擺對位置喔！</span><span class="nb">前兩關 2 分鐘、</span><span class="nb">第三關每回合 3 分鐘。</span></p>
     </div>
-    <div class="s4-entry-wrap"><button class="bigbtn s4-entry s4-locked" id="btn-home-s4"><span class="nb">🔒 第四關 ‧ 賠償試算</span><small><span class="nb">完成前三關就解鎖</span></small></button></div>
+    <div class="s4-entry-wrap"><button class="bigbtn s4-entry s4-locked" id="btn-home-s4"><span class="nb">🔒 第四關 ‧ 賠償試算</span><small><span class="nb">完成第一關、第二關，</span><span class="nb">和第三關任一回合就解鎖</span></small></button></div>
     <div class="pillrow">
       <span class="pill">適合 10 歲以上</span><span class="pill">自己闖三關</span><span class="pill">滿分 100 分</span>
     </div>
@@ -2473,7 +2473,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="level-btn s1" id="btn-direct-1">第一關 ‧ 汽車保險</button>
       <button class="level-btn s2" id="btn-direct-2">第二關 ‧ 車禍文件</button>
       <button class="level-btn s3" id="btn-direct-3">第三關 ‧ 賠償請求</button>
-      <button class="level-btn s4 s4-locked" id="btn-direct-4">🔒 第四關 ‧ 賠償試算<small>完成前三關就解鎖</small></button>
+      <button class="level-btn s4 s4-locked" id="btn-direct-4">🔒 第四關 ‧ 賠償試算<small>完成第一關、第二關和第三關任一回合就解鎖</small></button>
     </div>
     <p class="skip-note"><span class="nb">沒玩過的關卡不計算分數，</span><span class="nb">會顯示未完成，</span><span class="nb">總分只算玩過的關卡。</span></p>
   </div>
@@ -2730,6 +2730,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <div id="review3"></div>
       <p><b>再想一步：</b><span class="nb">「車外的人」靠強制險、</span><span class="nb">第三人、超額；</span><span class="nb">「別人的車」靠第三人、</span><span class="nb">超額。</span></p>
       <div class="toolbar"><button class="tbtn primary" id="btn-s3-next">進行第二回合</button>
+      <button class="tbtn" id="btn-s3-to-s4" style="display:none">前往第四關 ‧ 賠償試算</button>
       <button class="tbtn" id="btn-s3-retry">↻ 重新再來一次</button></div>
     </div>
   </div>
@@ -2758,9 +2759,9 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     <p style="font-weight:900;font-size:17px;margin:6px 0 0" id="final-stars-line"></p>
     <p style="font-weight:900;font-size:17px;margin:4px 0 0" id="final-cheer"></p>
   </div>
-  <div class="s4-unlock-banner" id="s4-unlock-banner">★ 前三關完成！第四關已解鎖 ★</div>
+  <div class="s4-unlock-banner" id="s4-unlock-banner">★ 第四關已解鎖 ★</div>
   <div class="btnrow">
-    <button class="bigbtn s4-final s4-locked" id="btn-to-s4"><span class="nb">🔒 獎勵關 ‧</span> <span class="nb">第四關 ‧ 賠償試算</span><small><span class="nb">完成前三關就解鎖</span></small></button>
+    <button class="bigbtn s4-final s4-locked" id="btn-to-s4"><span class="nb">🔒 獎勵關 ‧</span> <span class="nb">第四關 ‧ 賠償試算</span><small><span class="nb">完成第一關、第二關，</span><span class="nb">和第三關任一回合就解鎖</span></small></button>
   </div>
   <p style="text-align:center;color:var(--ink-soft);font-size:17px;margin-top:2px"><span class="nb">第四關不計算分數，</span><span class="nb">純體驗，用示範數字算給你看。</span></p>
   <div class="cardbox calc-links">
@@ -2881,7 +2882,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.61</div>
+  <div class="app-version" id="appVersion">v1.62</div>
 </section>
 
 </div>
@@ -3336,17 +3337,19 @@ function refreshChips(){
   ["#rchip1","#rchip2","#rchip3"].forEach(function(id,i){var el=$(id);if(el)el.innerHTML="第"+"一二三"[i]+"回合 <b>"+(S.s3[i]==null?"—":S.s3[i])+" / "+S3_MAX[i]+" 分</b>"});
   updateS4Lock();
 }
-/* 第四關解鎖條件（v1.24）：前三關都完成（都有分數）才能進。
+/* 第四關解鎖條件（v1.62）：完成第一關、第二關，以及第三關任一回合
+   （都有分數）就可以選擇第四關，不必打完第三關三回合。
    跳關不計分、該關分數仍為 null，就還沒解鎖；換人清空後重新鎖定。
-   首頁大按鈕、「直接選關」第四關、計分卡大按鈕三處同步顯示鎖定狀態。 */
+   首頁大按鈕、「直接選關」第四關、計分卡大按鈕、第三關結算處
+   第四關按鈕同步顯示鎖定狀態。 */
 function isS4Unlocked(){
-  return S.s1!=null&&S.s2!=null&&S.s3.every(function(x){return x!=null});
+  return S.s1!=null&&S.s2!=null&&S.s3.some(function(x){return x!=null});
 }
 function s4MissingStages(){
   var miss=[];
   if(S.s1==null)miss.push("第一關");
   if(S.s2==null)miss.push("第二關");
-  if(!S.s3.every(function(x){return x!=null}))miss.push("第三關");
+  if(!S.s3.some(function(x){return x!=null}))miss.push("第三關任一回合");
   return miss;
 }
 function updateS4Lock(){
@@ -3356,24 +3359,26 @@ function updateS4Lock(){
     home.classList.toggle("s4-locked",!unlocked);
     home.innerHTML=unlocked
       ?'<span class="nb">第四關 ‧ 賠償試算</span><small><span class="nb">已解鎖，點這裡進去，</span><span class="nb">用示範數字算給你看</span></small>'
-      :'<span class="nb">🔒 第四關 ‧ 賠償試算</span><small><span class="nb">完成前三關就解鎖</span></small>';
+      :'<span class="nb">🔒 第四關 ‧ 賠償試算</span><small><span class="nb">完成第一關、第二關，</span><span class="nb">和第三關任一回合就解鎖</span></small>';
   }
   var direct=$("#btn-direct-4");
   if(direct){
     direct.classList.toggle("s4-locked",!unlocked);
     direct.innerHTML=unlocked
       ?"第四關 ‧ 賠償試算<small>已解鎖</small>"
-      :"🔒 第四關 ‧ 賠償試算<small>完成前三關就解鎖</small>";
+      :"🔒 第四關 ‧ 賠償試算<small>完成第一關、第二關和第三關任一回合就解鎖</small>";
   }
   var fin=$("#btn-to-s4");
   if(fin){
     fin.classList.toggle("s4-locked",!unlocked);
     fin.innerHTML=unlocked
       ?'<span class="nb">獎勵關 ‧</span> <span class="nb">第四關 ‧ 賠償試算</span><small><span class="nb">已解鎖，點這裡進去，</span><span class="nb">用示範數字算給你看</span></small>'
-      :'<span class="nb">🔒 獎勵關 ‧</span> <span class="nb">第四關 ‧ 賠償試算</span><small><span class="nb">完成前三關就解鎖</span></small>';
+      :'<span class="nb">🔒 獎勵關 ‧</span> <span class="nb">第四關 ‧ 賠償試算</span><small><span class="nb">完成第一關、第二關，</span><span class="nb">和第三關任一回合就解鎖</span></small>';
   }
   var banner=$("#s4-unlock-banner");
   if(banner)banner.classList.toggle("on",unlocked);
+  var s3s4=$("#btn-s3-to-s4");
+  if(s3s4)s3s4.style.display=unlocked?"":"none";
 }
 function title1(s){return s<=4?"買錯保險了":s<=8?"要努力":s<=12?"快要變高手":s<=16?"車險難不倒":s<=20?"車險高手":"超級厲害"}
 function title2(s){return s<=4?"趕快再認識":s<=8?"差一點點":s<=12?"快要變高手":"萬事俱備"}
@@ -4264,7 +4269,7 @@ $("#btn-s3-check").addEventListener("click",function(){doScoreS3()});
 $("#btn-s3-answer").addEventListener("click",function(){doScoreS3(true)});
 $("#btn-s3-next").addEventListener("click",function(){
   if(s3Round>=2){buildFinal();showView("view-final");
-    /* 前三關都完成才到計分卡：跳出第四關入口（計分卡上也有解鎖橫幅＋大按鈕） */
+    /* 到計分卡且第四關已解鎖：跳出第四關入口（計分卡上也有解鎖橫幅＋大按鈕） */
     if(isS4Unlocked())setTimeout(showS4UnlockPopup,450);
     return}
   s3Round++; s3Sit=null; $("#play3").style.display="none"; resetTimerEl($("#timer3"));
@@ -4919,13 +4924,13 @@ function showS4LockPrompt(){
   var miss=s4MissingStages();
   sndBad();
   showGameModal("🔒 第四關還沒解鎖",
-    "<p>先完成前三關，才能進入第四關 ‧ 賠償試算。</p>"+
+    "<p>先完成第一關、第二關，以及第三關任一回合，才能進入第四關 ‧ 賠償試算。</p>"+
     (miss.length?"<p>未完成：<b>"+miss.join("、")+"</b>。</p>":""),
     "知道了",null,null,false);
 }
 function showS4UnlockPopup(){
   showGameModal("★ 第四關已解鎖",
-    "<p>前三關都完成了！第四關 ‧ 賠償試算已解鎖，點下面就可以進去，用示範數字算給你看。</p>",
+    "<p>第四關 ‧ 賠償試算已解鎖，點下面就可以進去，用示範數字算給你看。</p>",
     "進入第四關","統計計分卡",
     function(){openS4("view-final")},false);
 }
@@ -4976,20 +4981,21 @@ if(_resetBtn)_resetBtn.addEventListener("click",function(){
     "<p>裝置代號保留，累計使用人數不會重複計算。</p>",
     "確定清空","取消",resetAllGameData,true);
 });
-/* 第四關入口：完成前三關才解鎖。首頁大按鈕、「直接選關」第四關、
-   計分卡大按鈕都走 openS4，未解鎖一律跳提示、不進關；
+/* 第四關入口：完成第一關、第二關和第三關任一回合才解鎖。首頁大按鈕、
+   「直接選關」第四關、計分卡大按鈕、第三關結算處按鈕都走 openS4，未解鎖一律跳提示、不進關；
    從哪裡進來，「回首頁／回計分卡」就回哪裡。 */
 var s4Return="view-final";
 function openS4(from){
   if(!isS4Unlocked()){showS4LockPrompt();return}
   s4Return=from;
   var b=$("#btn-s4-back");
-  if(b)b.textContent=(from==="view-start"?"回首頁":"回計分卡");
+  if(b)b.textContent=(from==="view-start"?"回首頁":from==="view-s3"?"回第三關":"回計分卡");
   renderS4Sits();showView("view-s4");
 }
 $("#btn-to-s4").addEventListener("click",function(){openS4("view-final")});
 var _hs4=$("#btn-home-s4"); if(_hs4)_hs4.addEventListener("click",function(){openS4("view-start")});
 var _d4=$("#btn-direct-4"); if(_d4)_d4.addEventListener("click",function(){openS4("view-start")});
+var _s3s4=$("#btn-s3-to-s4"); if(_s3s4)_s3s4.addEventListener("click",function(){openS4("view-s3")});
 $("#btn-s4-back").addEventListener("click",function(){showView(s4Return)});
 $("#btn-s4-change").addEventListener("click",function(){s4Sit=null;$("#s4-body").style.display="none";renderS4Sits();window.scrollTo({top:0,behavior:"smooth"})});
 
@@ -5162,7 +5168,7 @@ window.setUsageCount=function(n){
      assets/version.txt（Muse 預覽只供 index.html 與 assets/）。
      cb(v)：抓到版號字串；都抓不到 cb('')。 */
   function fetchVersionFile(cb){
-    var paths=['version.txt','data:text/plain;base64,djEuNjEK'];
+    var paths=['version.txt','data:text/plain;base64,djEuNjIK'];
     var i=0;
     (function next(){
       if(i>=paths.length){ cb(''); return; }
