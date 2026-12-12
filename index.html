@@ -410,7 +410,11 @@ details.fold .fold-body p{margin:6px 0}
 .calcrow .aname{font-weight:900;min-width:118px;font-size:17px}
 .tag-o{font-size:17px;font-weight:800;background:#ffe1e1;color:#8f1010;border-radius:999px;padding:3px 9px}
 .tag-c{font-size:17px;font-weight:800;background:#ffe9d6;color:#8a4a08;border-radius:999px;padding:3px 9px}
-.calcrow input[type=number]{flex:1;min-width:130px;font-size:17px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:46px}
+/* 金額欄位：輸入框＋「元」綁成不換行的一組，「元」永遠在輸入框右邊同一行 */
+.calcrow .amtfield{display:flex;align-items:center;gap:6px;flex:1 1 180px;min-width:0;flex-wrap:nowrap}
+.calcrow .amtfield input{flex:1 1 auto;min-width:0;width:100%;font-size:17px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:46px;text-align:right;font-variant-numeric:tabular-nums}
+.calcrow .yuan{flex:none;white-space:nowrap;font-weight:900;font-size:17px}
+.calcrow>.tag-o,.calcrow>.tag-c{flex:none;white-space:nowrap}
 .calcrow .xmark{font-weight:900;color:#98a4ab;font-size:17px}
 .sumline{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:17px;padding-top:12px;flex-wrap:wrap;gap:6px}
 .sumline .amt{font-size:26px;color:var(--teal-deep)}
@@ -651,7 +655,7 @@ h1,h2,h3,.scorebig,.tnum,.timer,.sumline .amt,.eqline .finalamt{font-family:"Bal
 /* Stage 4 calculator */
 .s4-formula{background:#26264f;border:3px solid #26264f;border-radius:20px;box-shadow:var(--hard);color:#ffd93c}
 .step-card h3 .stepno{background:#ff7a1a;border:2.5px solid #26264f}
-.calcrow input[type=number]{border:3px solid #26264f;border-radius:14px;background:#fffef8;color:#26264f;font-family:"Baloo 2","Noto Sans TC",sans-serif}
+.calcrow .amtfield input{border:3px solid #26264f;border-radius:14px;background:#fffef8;color:#26264f;font-family:"Baloo 2","Noto Sans TC",sans-serif}
 .sumline .amt{color:#e83e8c}
 .eqline{border:2.5px solid #26264f;border-radius:18px}
 .eqline .finalamt{color:#e83e8c}
@@ -2654,7 +2658,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     <div class="step-card">
       <h3><span class="stepno">3</span>扣除強制險給付（合併計算）</h3>
       <p style="margin:0 0 6px;color:var(--ink-soft);font-size:17px;line-height:1.7"><span class="nb">人身＋財物合併扣一次；</span><span class="nb">小於 0 以 0 元計。</span></p>
-      <div class="calcrow"><span class="aname">強制險給付（示範）</span><input type="number" id="s4-comp" min="0" inputmode="numeric" placeholder="0" /><span>元</span></div>
+      <div class="calcrow"><span class="aname">強制險給付（示範）</span><span class="amtfield"><input type="text" id="s4-comp" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="強制險給付金額（元）" /><span class="yuan">元</span></span></div>
       <div class="eqline" id="s4-eq3">最終對方應付金額 = 0 元</div>
       <p id="s4-covered" style="display:none;font-weight:800;color:var(--green-deep);line-height:1.8"></p>
     </div>
@@ -2708,7 +2712,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.21</div>
+  <div class="app-version" id="appVersion">v1.22</div>
 </section>
 
 </div>
@@ -4337,7 +4341,22 @@ function renderS4Sits(){
     g.appendChild(b);
   });
 }
-function money(n){return n.toLocaleString("zh-Hant-TW")}
+function money(n){return Math.round(+n||0).toLocaleString("zh-Hant-TW")}
+/* 金額輸入框顯示千分位逗號（如 600,000）：type=text 才能顯示逗號，
+   輸入時即時重排逗號並保留游標位置；讀值時去掉逗號再算。 */
+function parseAmt(v){var d=String(v==null?"":v).replace(/[^0-9]/g,"");return d?+d:0}
+function fmtAmtInput(inp){
+  var raw=inp.value, caret=(inp.selectionStart==null?raw.length:inp.selectionStart);
+  var digitsBefore=raw.slice(0,caret).replace(/[^0-9]/g,"").length;
+  var digits=raw.replace(/[^0-9]/g,"").replace(/^0+(?=\d)/,"");
+  inp.value=digits?money(+digits):"";
+  if(document.activeElement===inp){
+    var pos=0, seen=0;
+    while(pos<inp.value.length&&seen<digitsBefore){if(/[0-9]/.test(inp.value[pos]))seen++;pos++}
+    try{inp.setSelectionRange(pos,pos)}catch(e){}
+  }
+}
+function bindAmtInput(inp){inp.addEventListener("input",function(){fmtAmtInput(inp);calcS4()})}
 function pickS4(i){
   s4Sit=i; renderS4Sits();
   $("#s4-body").style.display="block";
@@ -4346,11 +4365,11 @@ function pickS4(i){
   CLAIMS.forEach(function(c,idx){
     var a=SITS[i].a[idx], row=document.createElement("div"); row.className="calcrow";
     if(a==="X"){row.innerHTML='<span class="aname">'+c.n+'</span><span class="xmark">✕ 不能請求</span>'}
-    else{row.innerHTML='<span class="aname">'+c.n+(DEMO_FIXED[c.n]?' <span class="tag-c" style="background:#fdf0d5;color:#8a5a00">示範金額</span>':"")+'</span><span class="'+(a==="O"?"tag-o":"tag-c")+'">'+(a==="O"?"人身 ‧ 車外的人":"財物 ‧ 別人的車")+'</span><input type="number" min="0" inputmode="numeric" placeholder="0" data-kind="'+a+'" value="'+(DEMO_AMT[c.n]||0)+'" /><span>元</span>'}
+    else{row.innerHTML='<span class="aname">'+c.n+(DEMO_FIXED[c.n]?' <span class="tag-c" style="background:#fdf0d5;color:#8a5a00">示範金額</span>':"")+'</span><span class="'+(a==="O"?"tag-o":"tag-c")+'">'+(a==="O"?"人身 ‧ 車外的人":"財物 ‧ 別人的車")+'</span><span class="amtfield"><input type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="'+c.n+'金額（元）" data-kind="'+a+'" value="'+money(DEMO_AMT[c.n]||0)+'" /><span class="yuan">元</span></span>'}
     rows.appendChild(row);
   });
-  $$("#s4-rows input").forEach(function(inp){inp.addEventListener("input",calcS4)});
-  $("#s4-comp").value=100000; $("#s4-ratio").value=100;
+  $$("#s4-rows input").forEach(bindAmtInput);
+  $("#s4-comp").value=money(100000); $("#s4-ratio").value=100;
   calcS4();
   setTimeout(function(){$("#s4-body").scrollIntoView({behavior:"smooth",block:"start"})},60);
 }
@@ -4364,11 +4383,11 @@ function pickS4Demo(){
   var rows=$("#s4-rows"); rows.innerHTML="";
   [["醫療費","O",250000],["車輛毀損","C",120000]].forEach(function(r){
     var row=document.createElement("div"); row.className="calcrow";
-    row.innerHTML='<span class="aname">'+r[0]+'</span><span class="'+(r[1]==="O"?"tag-o":"tag-c")+'">'+(r[1]==="O"?"人身 ‧ 車外的人":"財物 ‧ 別人的車")+'</span><input type="number" min="0" inputmode="numeric" placeholder="0" data-kind="'+r[1]+'" value="'+r[2]+'" /><span>元</span>';
+    row.innerHTML='<span class="aname">'+r[0]+'</span><span class="'+(r[1]==="O"?"tag-o":"tag-c")+'">'+(r[1]==="O"?"人身 ‧ 車外的人":"財物 ‧ 別人的車")+'</span><span class="amtfield"><input type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="'+r[0]+'金額（元）" data-kind="'+r[1]+'" value="'+money(r[2])+'" /><span class="yuan">元</span></span>';
     rows.appendChild(row);
   });
-  $$("#s4-rows input").forEach(function(inp){inp.addEventListener("input",calcS4)});
-  $("#s4-comp").value=200000; $("#s4-ratio").value=70;
+  $$("#s4-rows input").forEach(bindAmtInput);
+  $("#s4-comp").value=money(200000); $("#s4-ratio").value=70;
   calcS4();
   setTimeout(function(){$("#s4-body").scrollIntoView({behavior:"smooth",block:"start"})},60);
 }
@@ -4376,13 +4395,13 @@ function calcS4(){
   if(s4Sit==null)return;
   var subO=0, subC=0;
   $$("#s4-rows input").forEach(function(inp){
-    var v=Math.max(0,+inp.value||0);
+    var v=parseAmt(inp.value);
     if(inp.getAttribute("data-kind")==="O")subO+=v; else subC+=v;
   });
   var total=subO+subC, ratio=+$("#s4-ratio").value;
   $("#s4-ratio-val").textContent=ratio;
   $$("#s4-body .preset").forEach(function(b){b.classList.toggle("on",+b.getAttribute("data-r")===ratio)});
-  var comp=Math.max(0,+$("#s4-comp").value||0);
+  var comp=parseAmt($("#s4-comp").value);
   var afterRatio=Math.round(total*ratio/100);
   var finalRaw=afterRatio-comp, final=Math.max(0,finalRaw);
   $("#s4-sub-o").textContent=money(subO)+" 元";
@@ -4400,7 +4419,7 @@ function calcS4(){
     "<p style='line-height:1.85;margin:6px 0;font-size:17px;opacity:.75'>示範數字更新日期："+CONFIG_DATE+"（金額皆為虛構案例）</p>";
 }
 $("#s4-ratio").addEventListener("input",calcS4);
-$("#s4-comp").addEventListener("input",calcS4);
+bindAmtInput($("#s4-comp"));
 $$("#s4-body .preset").forEach(function(b){b.addEventListener("click",function(){$("#s4-ratio").value=b.getAttribute("data-r");calcS4();sndSnap()})});
 $("#btn-to-s4").addEventListener("click",function(){renderS4Sits();showView("view-s4")});
 $("#btn-s4-back").addEventListener("click",function(){showView("view-final")});
