@@ -2610,7 +2610,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.14</div>
+  <div class="app-version" id="appVersion">v1.15</div>
 </section>
 
 </div>
@@ -2631,7 +2631,9 @@ function fmt(s){var m=Math.floor(s/60),ss=s%60;return (m<10?"0":"")+m+":"+(ss<10
 
 /* ---------- 遊戲數據上報（鄭正一的伺服器） ----------
    deviceId：第一次開啟產生、存 localStorage 'game.deviceId'，之後沿用。
-   事件：按開始遊戲送 start；每關結算送 stage（第一關滿分 24、
+   事件：按開始遊戲送 start（帶網址 ?src= 來源原樣送出，如
+   news／app／fb／line，沒有就送空字串，其他事件不帶）；
+   每關結算送 stage（第一關滿分 24、
    第二關 16、第三關三回合合計滿分 60，重玩結算也送）；
    全部破關看到結局（計分卡）送 finish，跳關未完成不送。
    全部 POST JSON，fetch keepalive，失敗一律忽略，絕不影響遊戲。 */
@@ -2662,6 +2664,10 @@ function sendGameEvent(type,stage,score,total){
   try{
     if(type==="stage")_gameFinishSent=false; /* 重玩結算後，再破關要再送 finish */
     var payload={type:type,deviceId:gameDeviceId,ts:Date.now()};
+    if(type==="start"){
+      const src = new URLSearchParams(location.search).get('src') || '';
+      payload.src=src;
+    }
     if(stage!=null)payload.stage=stage;
     if(score!=null)payload.score=score;
     if(total!=null)payload.total=total;
