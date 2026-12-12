@@ -604,6 +604,7 @@ h1,h2,h3,.scorebig,.tnum,.timer,.sumline .amt,.eqline .finalamt{font-family:"Bal
 .pwa-step ol{margin:0;padding-left:22px}
 .pwa-step li{font-size:17px;line-height:1.75;font-weight:700}
 .pwa-note{margin:14px 0 0;font-size:17px;line-height:1.75;color:var(--ink-soft)}
+.pwa-status:empty{display:none}
 .pwa-status{margin:10px 0 0;font-size:17px;line-height:1.75;font-weight:700;color:var(--teal-deep)}
 @media (prefers-color-scheme: dark){.pwa-status{color:#7fd4e6}}
 .pwa-card.installed .pwa-steps,.pwa-card.installed .pwa-install-btn{display:none}
@@ -2801,7 +2802,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.34</div>
+  <div class="app-version" id="appVersion">v1.35</div>
 </section>
 
 </div>
@@ -4694,9 +4695,9 @@ renderS1(); renderS2(); renderSitGrid(); refreshChips();
    託管限制（誠實說明）：只有 index.html 與 assets/ 會被服務，所以
    manifest 與 sw.js 都放在 assets/。sw.js 的控制範圍最多到 assets/，
    除非伺服器送 Service-Worker-Allowed 標頭；註冊時先嘗試整站範圍，
-   失敗就退回預設範圍，並把實際狀態寫在首頁安裝卡下方，不假裝成功。
-   在 App 內建瀏覽器 / iframe 裡開啟時，安裝與離線通常都不支援，
-   狀態列會提示改用 Safari / Chrome 開啟。 */
+   失敗就退回預設範圍，離線快取照常運作，只是不在畫面上顯示提醒文字。
+   在 App 內建瀏覽器 / iframe 裡開啟時，安裝與離線通常都不支援；
+   離線狀態不顯示提醒文字（v1.35），狀態列只留安裝完成訊息。 */
 /* 累計使用人數（真計數）：首頁載入時讀計數服務。
    這台裝置還沒算過（localStorage 沒有 counted 旗標）就呼叫 /hit/ 加一並設旗標，
    每台裝置只算一人；已算過就呼叫 /get/ 只讀不加。
@@ -4840,7 +4841,7 @@ window.setUsageCount=function(n){
      assets/version.txt（Muse 預覽只供 index.html 與 assets/）。
      cb(v)：抓到版號字串；都抓不到 cb('')。 */
   function fetchVersionFile(cb){
-    var paths=['version.txt','data:text/plain;base64,djEuMzQK'];
+    var paths=['version.txt','data:text/plain;base64,djEuMzUK'];
     var i=0;
     (function next(){
       if(i>=paths.length){ cb(''); return; }
@@ -4953,8 +4954,7 @@ window.setUsageCount=function(n){
      新版 SW 安裝好先等待（sw.js 不自動 skipWaiting），顯示提示列，
      使用者按了才送 SKIP_WAITING 啟用新版並重新載入。 */
   if(!('serviceWorker' in navigator)||!window.isSecureContext){
-    if(!standalone) setStatus('此開啟方式不支援離線；安裝請用 Safari／Chrome 開啟。');
-    return; /* 版本檢查已在上面永遠啟動，不受 SW 影響 */
+    return; /* 版本檢查已在上面永遠啟動，不受 SW 影響；離線狀態不顯示提醒文字（v1.35） */
   }
   var swReg=null;
   var hadController=!!navigator.serviceWorker.controller;
@@ -4986,12 +4986,7 @@ window.setUsageCount=function(n){
     swReg=reg;
     watchForUpdate(reg);
     checkForUpdate();
-    var pageDir=new URL('./',document.baseURI).href;
-    if(reg&&reg.scope===pageDir){
-      setStatus('離線快取已啟用，沒網路也能玩。');
-    }else if(!standalone){
-      setStatus('提醒：離線開啟不保證；iPhone 加入主畫面可全螢幕，Android 可能只是捷徑。');
-    }
+    /* 離線快取照常運作，但不顯示提醒文字（v1.35） */
   }
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'})
@@ -5000,8 +4995,7 @@ window.setUsageCount=function(n){
         return navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
           .then(reportScope)
           .catch(function(){
-            if(!standalone) setStatus('此開啟方式不支援離線；安裝請用 Safari／Chrome 開啟。');
-            /* 版本檢查已永遠啟動，SW 註冊失敗也不影響更新提示列 */
+            /* 版本檢查已永遠啟動，SW 註冊失敗也不影響更新提示列；不顯示離線提醒（v1.35） */
           });
       });
   });
