@@ -2136,6 +2136,24 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   .zone-sbar{width:18px}
   #board1 .zcards{overscroll-behavior:auto}
 }
+
+/* ============================================================
+   第四關入口放大（2026-12-12 玩家反映第四關藏太深、找不到）
+   首頁上方一顆大橘色按鈕直接進第四關；「直接選關」補第四關；
+   計分卡上的第四關按鈕放大、加寬，輕輕跳動吸引注意。
+   ============================================================ */
+.s4-entry-wrap{text-align:center;margin:16px 0 4px}
+.bigbtn.s4-entry{background:#ff7a1a;width:min(100%,560px);min-height:76px;
+  padding:18px 28px;font-size:clamp(23px,6.2vw,30px);line-height:1.3}
+.bigbtn.s4-entry small{display:block;font-size:17px;font-weight:800;margin-top:3px;text-shadow:none}
+.level-btn.s4{background:#ffb703}
+.bigbtn.s4-final{background:var(--pink-deep);width:min(100%,620px);min-height:88px;
+  padding:22px 30px;font-size:clamp(25px,6.8vw,34px);line-height:1.3;
+  animation:s4Bounce 1.6s ease-in-out infinite}
+.bigbtn.s4-final small{display:block;font-size:17px;font-weight:800;margin-top:4px;text-shadow:none}
+@keyframes s4Bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.bigbtn.s4-final:hover{animation:none}
+@media (prefers-reduced-motion: reduce){.bigbtn.s4-final{animation:none}}
 </style>
 </head>
 <body>
@@ -2178,6 +2196,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <svg width="86" height="96" viewBox="0 0 100 112" aria-hidden="true"><path d="M50 4 L90 16 V52 C90 80 72 98 50 108 C28 98 10 80 10 52 V16 Z" fill="#12a5b8" stroke="#e8a317" stroke-width="5"/><path d="M50 16 L79 25 V52 C79 72 66 86 50 94 C34 86 21 72 21 52 V25 Z" fill="#7fd4e6"/><circle cx="38" cy="48" r="5" fill="#083f52"/><circle cx="62" cy="48" r="5" fill="#083f52"/><path d="M36 64 Q50 76 64 64" stroke="#083f52" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="29" cy="59" r="4.5" fill="#f2a9c6"/><circle cx="71" cy="59" r="4.5" fill="#f2a9c6"/><path d="M50 24 l3.2 6.6 7.3 1 -5.3 5.1 1.3 7.2 -6.5 -3.4 -6.5 3.4 1.3 -7.2 -5.3 -5.1 7.3 -1 Z" fill="#e8a317"/></svg>
       <p><span class="nb">跟我一起來闖三關！</span><span class="nb">人就是人，</span><span class="nb">財損就財損，</span><span class="nb">而且要擺對位置喔！</span><span class="nb">每關 2 分鐘。</span></p>
     </div>
+    <div class="s4-entry-wrap"><button class="bigbtn s4-entry" id="btn-home-s4"><span class="nb">第四關・賠償試算</span><small><span class="nb">不用先闖關，</span><span class="nb">點這裡直接進去算</span></small></button></div>
     <div class="pillrow">
       <span class="pill">適合 10 歲以上</span><span class="pill">原版 1～4 位玩家</span><span class="pill">單人版：自己闖三關</span><span class="pill">滿分 100 分</span><span class="pill cartoon-badge">卡通活潑版</span>
     </div>
@@ -2323,6 +2342,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="level-btn s1" id="btn-direct-1">第一關 ‧ 汽車保險</button>
       <button class="level-btn s2" id="btn-direct-2">第二關 ‧ 車禍文件</button>
       <button class="level-btn s3" id="btn-direct-3">第三關 ‧ 賠償請求</button>
+      <button class="level-btn s4" id="btn-direct-4">第四關・賠償試算</button>
     </div>
     <p class="skip-note"><span class="nb"><b>跳關不計分</b>，</span><span class="nb">總分只算玩過的關卡。</span></p>
   </div>
@@ -2592,7 +2612,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     <p style="font-weight:900;font-size:17px;margin:4px 0 0" id="final-cheer"></p>
   </div>
   <div class="btnrow">
-    <button class="bigbtn" id="btn-to-s4" style="background:var(--pink-deep);box-shadow:0 8px 20px rgba(214,51,127,.35)"><span class="nb">獎勵關 ‧</span> <span class="nb">第四關賠償試算</span></button>
+    <button class="bigbtn s4-final" id="btn-to-s4"><span class="nb">獎勵關 ‧</span> <span class="nb">第四關・賠償試算</span><small><span class="nb">點這裡進去，</span><span class="nb">用示範數字算給你看</span></small></button>
   </div>
   <p style="text-align:center;color:var(--ink-soft);font-size:17px;margin-top:2px"><span class="nb">第四關不計分，</span><span class="nb">純體驗算錢。</span></p>
   <div class="cardbox calc-links">
@@ -2712,7 +2732,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.22</div>
+  <div class="app-version" id="appVersion">v1.23</div>
 </section>
 
 </div>
@@ -4421,8 +4441,19 @@ function calcS4(){
 $("#s4-ratio").addEventListener("input",calcS4);
 bindAmtInput($("#s4-comp"));
 $$("#s4-body .preset").forEach(function(b){b.addEventListener("click",function(){$("#s4-ratio").value=b.getAttribute("data-r");calcS4();sndSnap()})});
-$("#btn-to-s4").addEventListener("click",function(){renderS4Sits();showView("view-s4")});
-$("#btn-s4-back").addEventListener("click",function(){showView("view-final")});
+/* 第四關入口：首頁大按鈕、「直接選關」第四關、計分卡大按鈕都能進；
+   從哪裡進來，「回首頁／回計分卡」就回哪裡。 */
+var s4Return="view-final";
+function openS4(from){
+  s4Return=from;
+  var b=$("#btn-s4-back");
+  if(b)b.textContent=(from==="view-start"?"回首頁":"回計分卡");
+  renderS4Sits();showView("view-s4");
+}
+$("#btn-to-s4").addEventListener("click",function(){openS4("view-final")});
+var _hs4=$("#btn-home-s4"); if(_hs4)_hs4.addEventListener("click",function(){openS4("view-start")});
+var _d4=$("#btn-direct-4"); if(_d4)_d4.addEventListener("click",function(){openS4("view-start")});
+$("#btn-s4-back").addEventListener("click",function(){showView(s4Return)});
 $("#btn-s4-change").addEventListener("click",function(){s4Sit=null;$("#s4-body").style.display="none";renderS4Sits();window.scrollTo({top:0,behavior:"smooth"})});
 
 renderS1(); renderS2(); renderSitGrid(); refreshChips();
