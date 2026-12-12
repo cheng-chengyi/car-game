@@ -2797,7 +2797,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.25</div>
+  <div class="app-version" id="appVersion">v1.26</div>
 </section>
 
 </div>
@@ -4803,7 +4803,8 @@ window.setUsageCount=function(n){
   });
 
   /* ---------- 新版本提示列（v1.25，比照車禍賠償計算系統 APP） ----------
-     偵測到新版只在畫面最上方顯示「有新版本，點我更新」提示列，
+     偵測到新版只在畫面最上方顯示提示列，連同最新版號一起寫出來
+     （v1.26：「↻ 有新版本 v1.26，點我更新」），
      不自動重載、不打斷遊戲中玩家；使用者按一下才啟用新版並重新載入。
      偵測方式：service worker 的 updatefound／waiting／controllerchange；
      SW 不支援或註冊失敗時，改用版本檢查（抓 index.html 比對版號）備援。 */
@@ -4812,6 +4813,28 @@ window.setUsageCount=function(n){
   var updateShown=false;
   var updateClicked=false;
   var reloadingForUpdate=false;
+  var latestVersion=''; /* 偵測到的新版版號，顯示在提示列上 */
+  function currentVersion(){
+    var el=document.getElementById('appVersion');
+    return el?el.textContent.trim():'';
+  }
+  /* 把最新版號寫進提示列：「↻ 有新版本 v1.26，點我更新」 */
+  function setUpdateBarVersion(v){
+    if(!/^v\d+\.\d+$/.test(v||'')) return;
+    latestVersion=v;
+    if(updateBar&&!updateClicked) updateBar.textContent='↻ 有新版本 '+v+'，點我更新';
+  }
+  /* 抓最新 index.html 讀版號：SW 偵測到新版時本身不帶版號，靠這支補上；
+     抓不到（離線等）就維持「↻ 有新版本，點我更新」不帶版號。 */
+  function fetchLatestVersion(){
+    if(latestVersion) return;
+    fetch('index.html?_v='+Date.now(),{cache:'no-store'}).then(function(res){
+      return res.ok?res.text():'';
+    }).then(function(html){
+      var m=html.match(/id="appVersion">\s*(v\d+\.\d+)\s*</);
+      if(m&&m[1]!==currentVersion()) setUpdateBarVersion(m[1]);
+    }).catch(function(){});
+  }
   function reloadForUpdate(){
     if(reloadingForUpdate) return;
     reloadingForUpdate=true;
@@ -4824,8 +4847,10 @@ window.setUsageCount=function(n){
       window.location.replace(u.href);
     }
   }
-  function showUpdateBar(worker){
+  function showUpdateBar(worker,version){
     if(worker) waitingWorker=worker;
+    if(version) setUpdateBarVersion(version);
+    else fetchLatestVersion(); /* 版號還沒抓到就去抓，抓到再補上提示列 */
     if(updateShown||!updateBar) return;
     updateShown=true;
     updateBar.hidden=false;
@@ -4847,10 +4872,12 @@ window.setUsageCount=function(n){
       }
     });
   }
-  /* 測試方式：在網址加上 ?test-update=1 就會顯示提示列（按下去即重新載入） */
+  /* 測試方式：在網址加上 ?test-update=1 就會顯示提示列（按下去即重新載入），
+     版號位置先帶目前版號，預覽「↻ 有新版本 v1.26，點我更新」的完整格式 */
   if(/[?&]test-update=1(?:&|$)/.test(window.location.search)){
-    if(document.readyState==='complete') showUpdateBar(null);
-    else window.addEventListener('load',function(){ showUpdateBar(null); });
+    var showTestBar=function(){ showUpdateBar(null,currentVersion()); };
+    if(document.readyState==='complete') showTestBar();
+    else window.addEventListener('load',showTestBar);
   }
   /* 版本檢查備援：抓最新 index.html 比對版號，不同就顯示提示列 */
   var lastVersionCheck=0;
@@ -4861,11 +4888,11 @@ window.setUsageCount=function(n){
     var curEl=document.getElementById('appVersion');
     var cur=curEl?curEl.textContent.trim():'';
     if(!/^v\d+\.\d+$/.test(cur)) return;
-    fetch('index.html',{cache:'no-store'}).then(function(res){
+    fetch('index.html?_v='+Date.now(),{cache:'no-store'}).then(function(res){
       return res.ok?res.text():'';
     }).then(function(html){
       var m=html.match(/id="appVersion">\s*(v\d+\.\d+)\s*</);
-      if(m&&m[1]!==cur) showUpdateBar(null);
+      if(m&&m[1]!==cur) showUpdateBar(null,m[1]);
     }).catch(function(){});
   }
   function startVersionCheckFallback(){
