@@ -1,5 +1,5 @@
 /* 你的權利・我來守護 PWA service worker */
-const CACHE = 'car-game-v47';
+const CACHE = 'car-game-v48';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-maskable.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
@@ -9,6 +9,7 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  if (e.request.url.includes('_v=')) { e.respondWith(fetch(e.request,{cache:'no-store'})); return; }
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' }).then((res) => {
       const copy = res.clone();

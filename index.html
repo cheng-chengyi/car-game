@@ -2801,7 +2801,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.31</div>
+  <div class="app-version" id="appVersion">v1.32</div>
 </section>
 
 </div>
@@ -4888,7 +4888,8 @@ window.setUsageCount=function(n){
      比對版號，不同就顯示提示列並帶上新版號。載入時檢查一次，
      回到前景時再檢查（visibilitychange＋pageshow＋focus，
      手機／平板 PWA 回前景不一定只觸發其中一種），
-     長時間開著也每 30 分鐘檢查一次。不依賴 SW waiting。 */
+     開著不回前景也每 60 秒定時檢查一次（v1.32：iPad 開著沒跳
+     更新提示，30 分鐘太久，改 60 秒確保開著也會跳）。不依賴 SW waiting。 */
   var lastVersionCheck=0;
   var versionCheckInFlight=false;
   var versionCheckStarted=false;
@@ -4917,7 +4918,7 @@ window.setUsageCount=function(n){
     });
     window.addEventListener('pageshow',function(){ checkVersion(); });
     window.addEventListener('focus',function(){ checkVersion(); });
-    setInterval(function(){ checkVersion(true); },30*60*1000);
+    setInterval(function(){ checkVersion(true); },60*1000); /* 每 60 秒定時檢查，開著也會跳更新提示 */
   }
   startVersionCheck(); /* 永遠執行：不管 SW 支不支援、註冊成不成功 */
 
