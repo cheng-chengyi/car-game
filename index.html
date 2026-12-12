@@ -517,10 +517,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--teal)}
 }
 body{
   font-family:"Baloo 2","Noto Sans TC",system-ui,sans-serif;
-  background:
-    radial-gradient(circle, rgba(255,255,255,.5) 3px, transparent 3.6px) 0 0/46px 46px,
-    radial-gradient(circle, rgba(255,255,255,.32) 2.2px, transparent 2.8px) 23px 23px/46px 46px,
-    linear-gradient(180deg, var(--bg), var(--bg2));
+  background:var(--bg); /* v1.37：拿掉雪花點點裝飾，乾淨素色背景 */
 }
 h1,h2,h3,.scorebig,.tnum,.timer,.sumline .amt,.eqline .finalamt{font-family:"Baloo 2","Noto Sans TC",sans-serif}
 
@@ -2770,7 +2767,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.36</div>
+  <div class="app-version" id="appVersion">v1.37</div>
 </section>
 
 </div>
@@ -4803,7 +4800,7 @@ window.setUsageCount=function(n){
      assets/version.txt（Muse 預覽只供 index.html 與 assets/）。
      cb(v)：抓到版號字串；都抓不到 cb('')。 */
   function fetchVersionFile(cb){
-    var paths=['version.txt','data:text/plain;base64,djEuMzYK'];
+    var paths=['version.txt','data:text/plain;base64,djEuMzcK'];
     var i=0;
     (function next(){
       if(i>=paths.length){ cb(''); return; }
