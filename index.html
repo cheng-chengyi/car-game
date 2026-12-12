@@ -350,12 +350,12 @@ img{max-width:100%;display:block}
 .defs b{display:block}
 details.defbox{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px 14px}
 details.defbox summary{font-weight:900;font-size:16px;padding:12px 0;min-height:44px;cursor:pointer}
-/* 縮合說明：預設收合，點一下展開 */
+/* 收起說明：預設收起，點一下展開 */
 details.fold{margin-top:10px;text-align:left}
 details.fold>summary{cursor:pointer;font-weight:900;font-size:14.5px;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none;color:var(--teal-deep)}
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary:after{content:"▾ 展開";font-size:13px;font-weight:800;border:2px solid currentColor;border-radius:999px;padding:2px 10px;margin-left:auto;flex:none}
-details.fold[open]>summary:after{content:"▴ 收合"}
+details.fold[open]>summary:after{content:"▴ 收起"}
 details.fold .fold-body{font-size:14.5px;line-height:1.75;color:var(--ink-soft)}
 details.fold .fold-body p{margin:6px 0}
 .shead details.fold{max-width:760px;margin-left:auto;margin-right:auto}
@@ -557,6 +557,7 @@ h1,h2,h3,.scorebig,.tnum,.timer,.sumline .amt,.eqline .finalamt{font-family:"Bal
 .calc-links{text-align:center}
 .calc-links h2{margin:0 0 4px}
 .calc-links .calc-links-note{margin:0;color:var(--ink-soft);font-size:14.5px;line-height:1.7}
+.calc-links .calc-lead{margin:0 auto;max-width:640px;font-size:clamp(17px,4.6vw,21px);font-weight:900;line-height:1.65;color:var(--ink);text-wrap:balance}
 .calc-link-btns{display:flex;flex-direction:column;gap:14px;margin-top:16px}
 .calc-link-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;
   padding:14px 20px;border:3.5px solid #26264f;border-radius:999px;color:#fff;font-weight:900;
@@ -704,7 +705,7 @@ input[type=range]{accent-color:#ff5d9e}
       依內容自然長高、四格標題／副標題／已放卡片全部看得到，頁面
       本身捲動；牌卡區保留自己的最大高度與捲動，操作列改成黏在
       畫面底部，不必捲到底也按得到。
-   2) 最上方固定欄可展開／縮合：遊戲時預設縮合，只留標題、
+   2) 最上方固定欄可展開／收起：遊戲時預設收起，只留標題、
       總分小字、音效與「展開分數」鈕；點開才顯示各關分數那排。
    ============================================================ */
 .boardfig img{width:100%;height:auto;object-fit:contain}
@@ -897,8 +898,8 @@ input[type=range]{accent-color:#ff5d9e}
 @media (prefers-reduced-motion: reduce){.zone.just-dropped,.zone3.just-dropped,.slot.just-dropped{animation:none}}
 
 /* ============================================================
-   PATENT CERTIFICATES — 專利證書縮合區塊
-   首頁的專利資訊改成可縮合的 <details>：預設收合、只顯示
+   PATENT CERTIFICATES — 專利證書收起區塊
+   首頁的專利資訊改成可收起的 <details>：預設收起、只顯示
    「專利證書」標題，點一下才展開 4 張證書圖＋證書號、名稱、
    有效期間。點證書圖會跳出放大檢視，方便看清證書內容。
    ============================================================ */
@@ -932,12 +933,12 @@ details.patentbox[open ] summary .pat-arrow{transform:rotate(180deg)}
   text-align:center;color:#fff;font-weight:800;font-size:14.5px;padding:0 16px}
 /* ============================================================
    HUD 分數列：手機改成兩行（展開狀態）
-   原本展開時是三行：三關一列、總分＋獎勵一列、音效＋縮合一列。
+   原本展開時是三行：三關一列、總分＋獎勵一列、音效＋收起一列。
    手機上把分數 chips 與工具鈕攤平成同一排流動項目（兩個容器
    改 display:contents），標題自成一行，下面七顆小按鈕依序
    換行成 3＋4 兩行；按鈕略縮小，360px 寬也塞得下。
-   縮合狀態不受影響：chips 整排隱藏，只剩標題＋總分小字＋
-   音效／展開鈕（桌面與既有縮合規則照舊）。
+   收起狀態不受影響：chips 整排隱藏，只剩標題＋總分小字＋
+   音效／展開鈕（桌面與既有收起規則照舊）。
    ============================================================ */
 @media (max-width:640px){
   .hud:not(.collapsed) .hud-in{gap:6px 5px;padding:8px 10px}
@@ -951,11 +952,11 @@ details.patentbox[open ] summary .pat-arrow{transform:rotate(180deg)}
 
 /* ============================================================
    HUD 分數列：寬畫面（桌機／平板）一行平衡配置
-   原本 chips 用 margin-left:auto 全擠到右邊，音效＋縮合放不下
+   原本 chips 用 margin-left:auto 全擠到右邊，音效＋收起放不下
    就掉到第二行左邊，中間留一大片空黃色。寬畫面改成三欄
    grid（1fr auto 1fr）：標題靠左、五顆分數小按鈕置中、
-   音效＋縮合靠右，左右留白對等分配，整列永遠一行不換行。
-   縮合狀態同理：標題靠左、總分小字置中、音效＋展開靠右。
+   音效＋收起靠右，左右留白對等分配，整列永遠一行不換行。
+   收起狀態同理：標題靠左、總分小字置中、音效＋展開靠右。
    平板寬度（641–1023px）逐級縮小字級與內距，確保標題＋
    五顆 chips＋兩顆工具鈕在 641px 起就一行放得下。
    手機（≤640px）維持上面兩行排法不變。
@@ -1457,8 +1458,8 @@ body{overflow-x:clip}
 
 /* ============================================================
    回首頁按鈕：固定在上方分數列右邊工具區第一顆，展開／
-   縮合都看得到，所以每一關、結算頁、獎勵關隨時按得到，
-   不藏在任何選單裡。粉紅底白字跟音效（白底）、縮合（深藍
+   收起都看得到，所以每一關、結算頁、獎勵關隨時按得到，
+   不藏在任何選單裡。粉紅底白字跟音效（白底）、收起（深藍
    底）區分，一眼就找到；夠大好點（最小高 44px）。
    ============================================================ */
 .homebtn{border:2.5px solid #26264f;background:#ff5d9e;color:#fff;border-radius:999px;
@@ -1486,11 +1487,11 @@ body{overflow-x:clip}
 /* ============================================================
    寬畫面分數列放大（桌機＋平板；手機 ≤640px 維持原大小）
    玩家反映寬畫面黃色分數列太小：標題、五顆分數小按鈕、
-   回首頁、音效、縮合全部放大，列高跟著加大，好讀好點。
+   回首頁、音效、收起全部放大，列高跟著加大，好讀好點。
    桌機（≥1100px）維持一行：標題靠左、五顆置中、三顆工具
    靠右，分數列內容寬度放寬到 1320px 容得下大字。
    平板（641–1099px）一行塞不下大字，改兩行：第一行標題
-   靠左、工具靠右，第二行五顆分數按鈕置中；縮合狀態仍是
+   靠左、工具靠右，第二行五顆分數按鈕置中；收起狀態仍是
    一行（標題、總分小字、工具），字一樣放大。
    ============================================================ */
 @media(min-width:641px){
@@ -1665,7 +1666,7 @@ img,svg{-webkit-user-drag:none}
   <div class="hud-tools">
     <button class="homebtn" id="btn-home" aria-label="回首頁">回首頁</button>
     <button class="sndbtn" id="btn-sound" aria-label="音效開關">音效：開</button>
-    <button class="hud-toggle" id="btn-hud-toggle" aria-expanded="true" aria-controls="hud">縮合 ▴</button>
+    <button class="hud-toggle" id="btn-hud-toggle" aria-expanded="true" aria-controls="hud">收起 ▴</button>
   </div>
 </div></div>
 <div id="combo"></div>
@@ -1837,8 +1838,7 @@ img,svg{-webkit-user-drag:none}
   </div>
 
   <div class="cardbox calc-links">
-    <h2>真的要算賠償金額？</h2>
-    <p class="calc-links-note">真的算錢用計算系統（新分頁開啟）。</p>
+    <p class="calc-lead">從遊戲中學習車禍處理概念。真的要開始計算車禍賠償，就來使用「車禍賠償計算系統」app。</p>
     <div class="calc-link-btns">
       <a class="calc-link-btn easy" href="https://cheng-chengyi.github.io/car-calc/easy/?v=2" target="_blank" rel="noopener noreferrer"><span class="calc-link-text"><span>車禍賠償計算系統・簡易版</span><span class="calc-link-sub">（無使用期限）</span></span><span class="ext" aria-hidden="true">↗</span></a>
       <a class="calc-link-btn full" href="https://cheng-chengyi.github.io/car-calc/" target="_blank" rel="noopener noreferrer"><span class="calc-link-text"><span>車禍賠償計算系統・試用版</span><span class="calc-link-sub">（試用7天，推薦2位且訂閱電子報可獲得正式版）</span></span><span class="ext" aria-hidden="true">↗</span></a>
@@ -1869,7 +1869,7 @@ img,svg{-webkit-user-drag:none}
       <p>例：強制險同時保車外、車內的人。全部格子選對，這張才算對；每格 2.5 分。</p>
       <p>擺錯不用重來：卡可拖到別格，或拖回牌卡區取消（點格子裡的卡也會取消）。超額責任險要放 3 格，用點的比較輕鬆。</p>
       <p>「車內的人」＝駕駛＋乘客；但駕駛人傷害險只保駕駛、乘客險只保乘客。</p>
-      <p>8 張都選好後按「翻牌對答」。超時只是沒時間獎勵，不算失敗。分數列點右上角可展開／縮合。</p>
+      <p>8 張都選好後按「翻牌對答」。超時只是沒時間獎勵，不算失敗。分數列點右上角可展開／收起。</p>
     </div></details>
   </div>
 
@@ -2103,8 +2103,7 @@ img,svg{-webkit-user-drag:none}
   </div>
   <p style="text-align:center;color:var(--ink-soft);font-size:14px;margin-top:2px">第四關不計分，純體驗算錢。</p>
   <div class="cardbox calc-links">
-    <h2>玩完了，真的要算賠償金額？</h2>
-    <p class="calc-links-note">算自己的案子（新分頁開啟）。</p>
+    <p class="calc-lead">從遊戲中學習車禍處理概念。真的要開始計算車禍賠償，就來使用「車禍賠償計算系統」app。</p>
     <div class="calc-link-btns">
       <a class="calc-link-btn easy" href="https://cheng-chengyi.github.io/car-calc/easy/?v=2" target="_blank" rel="noopener noreferrer"><span class="calc-link-text"><span>車禍賠償計算系統・簡易版</span><span class="calc-link-sub">（無使用期限）</span></span><span class="ext" aria-hidden="true">↗</span></a>
       <a class="calc-link-btn full" href="https://cheng-chengyi.github.io/car-calc/" target="_blank" rel="noopener noreferrer"><span class="calc-link-text"><span>車禍賠償計算系統・試用版</span><span class="calc-link-sub">（試用7天，推薦2位且訂閱電子報可獲得正式版）</span></span><span class="ext" aria-hidden="true">↗</span></a>
@@ -2179,8 +2178,7 @@ img,svg{-webkit-user-drag:none}
     <div class="warnbox"><b>注意：</b>教學示範，不構成法律意見；實際賠償以調解、和解或判決為準。</div>
 
     <div class="cardbox calc-links">
-      <h2>這裡是教學試算，真的要算用計算系統</h2>
-      <p class="calc-links-note">新分頁開啟，遊戲不會不見。</p>
+      <p class="calc-lead">從遊戲中學習車禍處理概念。真的要開始計算車禍賠償，就來使用「車禍賠償計算系統」app。</p>
       <div class="calc-link-btns">
         <a class="calc-link-btn easy" href="https://cheng-chengyi.github.io/car-calc/easy/?v=2" target="_blank" rel="noopener noreferrer"><span class="calc-link-text"><span>車禍賠償計算系統・簡易版</span><span class="calc-link-sub">（無使用期限）</span></span><span class="ext" aria-hidden="true">↗</span></a>
         <a class="calc-link-btn full" href="https://cheng-chengyi.github.io/car-calc/" target="_blank" rel="noopener noreferrer"><span class="calc-link-text"><span>車禍賠償計算系統・試用版</span><span class="calc-link-sub">（試用7天，推薦2位且訂閱電子報可獲得正式版）</span></span><span class="ext" aria-hidden="true">↗</span></a>
@@ -2217,16 +2215,16 @@ window.addEventListener("resize",syncHudH);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",syncHudH);else syncHudH();
 /* Collapsible top bar: while playing it starts COLLAPSED to save room
    (title + total-score mini line + sound + expand button stay visible);
-   tap 「展開分數」 to see every stage chip, tap 「縮合」 to fold it back.
+   tap 「展開分數」 to see every stage chip, tap 「收起」 to fold it back.
    The start screen keeps it expanded. */
 function setHudCollapsed(c){
   var h=document.getElementById("hud"); if(!h)return;
   h.classList.toggle("collapsed",!!c);
   var b=document.getElementById("btn-hud-toggle");
-  if(b){b.textContent=c?"展開分數 ▾":"縮合 ▴";b.setAttribute("aria-expanded",c?"false":"true")}
+  if(b){b.textContent=c?"展開分數 ▾":"收起 ▴";b.setAttribute("aria-expanded",c?"false":"true")}
   syncHudH();
 }
-/* 回首頁：分數列上的固定按鈕，每一關與結算頁都看得到（縮合狀態
+/* 回首頁：分數列上的固定按鈕，每一關與結算頁都看得到（收起狀態
    也在）。點下停掉計時、回到首頁；分數與進度保留，想回來玩
    點上方第一／二／三關標籤即可。 */
 var _homeBtn=document.getElementById("btn-home");
