@@ -1929,6 +1929,58 @@ details.fold>summary:after{font-size:19px}
 .tray-scroll,.tray-label{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tray-scroll{cursor:grab}
 .tray-scroll:active{cursor:grabbing}
+
+/* ============================================================
+   全遊戲斷行平衡（2026-12-12 玩家反映：很多置中文字換行後
+   只剩一兩個字掉到下一行，看起來很怪，要求先想清楚、全域
+   處理，不要逐段修）
+   做法分三層，手機／平板／桌面同一套，不逐段加換行：
+   1) 短文字（標題、置中段落、按鈕、牌卡標籤、情境題橫幅、
+      說明短句）一律 text-wrap:balance——瀏覽器自動把每一行
+      長度拉平均，多行時不再出現一兩個字的孤行。不支援的
+      瀏覽器自動退回一般斷行，不會壞版。
+   2) 長段落（卡片內文、結果解說、收起說明、名詞解釋）用
+      text-wrap:pretty——只修最後一行，避免末行只剩一兩個
+      字；不用 balance 是因為它只對少行數文字有效，長段落
+      套了反而退回一般斷行、連末行都沒人管。
+   3) line-break:strict 全站繼承——中文標點（，。！？、）
+      不落行首，斷行先在標點前收尾。
+   例外不動：檔名縮圖說明維持 break-all（英文檔名要能斷）、
+   計分數字與標題列小標籤維持 nowrap。計算系統連結鈕原本
+   word-break:keep-all 會擋住中文斷行、balance 無從平均，
+   改回 normal 讓副標長句也能平均分行。
+   ============================================================ */
+body{line-break:strict;text-wrap:pretty}
+p,li,figcaption{text-wrap:pretty}
+/* 標題與置中短段落 */
+h1,h2,h3,h4,.kicker,.hud-title,
+.hero-slogan p,.hero-cap p,.level-select p,.foot,
+.shead p,.feedback p,.calc-links .calc-lead,.calc-links-note,
+[style*="text-align:center"],
+#tut-msg,#bonus1,#bonus3,#final-stars-line,#final-bonus,
+#final-cheer,#final-skip-note,#s4-covered,.sharebox p,.badge-wrap,
+.hintline,.skip-note,.figcap,.lit-note,.bubble,.xcard p,
+.result h3,.scorecard h2,.sc-label,.sc-title,.total-line,
+.usage-label,.usage-note,.pwa-head p,.pwa-note,.pwa-status,
+.fb-label,.fb-hint,.fb-status,.patent-item figcaption b,
+details.fold>summary,details.patentbox summary,details.defbox summary,
+.certmodal-cap,.road-caption,.drag-scroll-hint,.titlebadge,
+/* 橫幅與公式列 */
+.sitbanner,.s4-formula,.eqline,.warnbox,.quotes p,
+/* 按鈕與標籤（內層 small／副標繼承 balance） */
+button,.calc-link-btn,.calc-link-text,.calc-link-sub,.sharebox a.dl,
+.pill,.chip,.modebtn small,.opt,.preset,.tag-o,.tag-c,
+.sg-tag,.sg-note,.tray-label,.tray-sub,.center-dot,
+/* 牌卡與格子標籤 */
+.pcard,.dcard,.ccard,.pname,.dname,.dtag,.ctag,.pcount,
+.slot .empty,.zone h3,.zone .zsub,.zone3 h3,.zone3 .zsub,
+.sit,.sit b,.stage-intro h3,.stage-intro p,
+.sample-foot,.sample-pill,.sample-pill small,.sample-doc b,
+.sample-qa,.sample-qa b,.ss-label,.mini-board span,.mini-board i,
+.demo-zone,.demo-card,.claimrow .cname,.calcrow .aname,.sumline{
+  text-wrap:balance;
+}
+.calc-link-btn{word-break:normal}
 </style>
 </head>
 <body>
@@ -2496,7 +2548,7 @@ details.fold>summary:after{font-size:19px}
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.02</div>
+  <div class="app-version" id="appVersion">v1.03</div>
 </section>
 
 </div>
