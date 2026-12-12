@@ -36,7 +36,6 @@
     --line:#23505f; --score-bg:#17424f; --shadow:0 10px 28px rgba(0,0,0,.4); }
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
 button{font-family:inherit;cursor:pointer;min-height:44px}
@@ -44,7 +43,7 @@ img{max-width:100%;display:block}
 .wrap{max-width:980px;margin:0 auto;padding:0 16px 48px}
 
 /* HUD */
-.hud{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hud{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--card) 92%,transparent);border-bottom:1px solid var(--line)}
 .hud-in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .hud-title{font-weight:900;font-size:15px;color:var(--teal-deep);white-space:nowrap}
 @media (prefers-color-scheme: dark){.hud-title{color:#7fd4e6}}
@@ -495,7 +494,6 @@ body{
     radial-gradient(circle, rgba(255,255,255,.5) 3px, transparent 3.6px) 0 0/46px 46px,
     radial-gradient(circle, rgba(255,255,255,.32) 2.2px, transparent 2.8px) 23px 23px/46px 46px,
     linear-gradient(180deg, var(--bg), var(--bg2));
-  background-attachment: fixed, fixed, fixed;
 }
 h1,h2,h3,.scorebig,.tnum,.timer,.sumline .amt,.eqline .finalamt{font-family:"Baloo 2","Noto Sans TC",sans-serif}
 
@@ -1550,6 +1548,77 @@ body{overflow-x:clip}
      名稱仍是一行完整顯示。 */
   #tray2 .dcard{font-size:clamp(12.5px,3.4vw,15.5px)}
 }
+
+/* ============================================================
+   MAC / CHROME 順暢＋清晰修正（2026-12-12 玩家反映：Chrome
+   無法點選及滑動、很難拖拉、滑動很卡、畫面很模糊）
+   1) 背景拿掉 background-attachment:fixed（上方已移除）：固定
+      背景讓 Chrome 捲動時每一格都要重畫整片點點漸層，是捲動
+      卡頓與捲動中畫面糊掉的主因；改成跟頁面一起捲，樣子不變。
+   2) 主視覺盒面圖只有 1231px 寬，之前顯示到約 950 CSS px，
+      Retina 螢幕等於放大 1.5 倍、字邊糊掉。主圖收斂到 840px
+      置中、範例實拍圖（1280px）收斂到 780px，放大倍率降到
+      約 1.35 倍以內，邊緣明顯銳利；版面置中軸線不變。
+   3) 首頁大標題拿掉發光式多層 text-shadow（0 0 6px＋大範圍
+      柔影看起來就是糊的），只留卡通硬陰影，字邊乾淨。
+   4) 無限循環的 transform 動畫（開始鈕彈跳、徽章搖晃、吉祥物
+      與太陽上下浮）全部停掉：它們讓 Chrome 長期保留圖層重畫，
+      捲動時跟著卡；靜態傾斜角度保留，活潑感不減。道路場景的
+      車輛動畫保留（遊戲招牌），它只用 transform 平移。
+   5) 圖片與卡片圖示禁止原生拖曳（-webkit-user-drag:none）：
+      在 Mac 用觸控板按住拖曳時，瀏覽器原生圖片拖曳會把手勢
+      整個搶走，看起來就像點不動、拖不動。
+   6) 桌面滑鼠／觸控板（hover＋fine pointer）時，牌卡區與格子
+      內捲動區改 overscroll-behavior:auto：之前 contain 把滾輪
+      鎖在牌卡區裡，游標停在牌卡區上時整個頁面捲不動；改成
+      捲到底就自然接著捲頁面。手機觸控維持 contain 不變。
+   ============================================================ */
+.hero{max-width:840px;margin-left:auto;margin-right:auto}
+.example-panel img{max-width:780px;margin-left:auto;margin-right:auto}
+.hero-cap h1,.hero-cap h1 .t1,.hero-cap h1 .t2{text-shadow:2.5px 2.5px 0 rgba(38,38,79,.9)}
+@media (prefers-color-scheme: dark){.hero-cap h1,.hero-cap h1 .t1,.hero-cap h1 .t2{text-shadow:2.5px 2.5px 0 rgba(0,0,0,.85)}}
+.bigbtn,.pill.cartoon-badge,.mascot svg,.road-scene .sun{animation:none}
+img,svg{-webkit-user-drag:none}
+[data-drag]{-webkit-touch-callout:none}
+.pcard.selected,.dcard.selected,.ccard.selected{transform:rotate(0) scale(1.03)}
+@media (hover:hover) and (pointer:fine){
+  .tray-scroll,#board3 .zcards,#tut-board .zcards{overscroll-behavior:auto}
+  .tray-sbar{width:20px}
+}
+/* ============================================================
+   第一關筆電小畫面（≥900px，含 Mac Air 1280×800／1440×900）：
+   大圖與牌卡區左右並排、整個遊戲區鎖在一個畫面高度內。
+   之前上下排列：大圖最小高約 560px＋牌卡區 48vh＋上方說明，
+   在筆電上大圖下半與牌卡永遠同畫面看不到，拖卡要先捲頁、
+   目標象限還會被捲出畫面——這是「很難拖拉」的主因。改成
+   左大圖（58%）右牌卡（42%），拖卡只是左右短距離；操作列
+   橫跨下方。格子裡卡放太多時只有格子內部捲動，標題與說明
+   永遠完整顯示。手機（<900px）維持原上下版面完全不動。
+   ============================================================ */
+.s1-play{scroll-margin-top:calc(var(--hud-h,64px) + 10px)}
+@media(min-width:900px){
+  .s1-play{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);
+    grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"board tray" "bar bar";
+    column-gap:12px;row-gap:10px;align-items:stretch;
+    height:min(calc(100dvh - var(--hud-h,64px) - 18px),920px);min-height:520px;
+    scroll-margin-top:calc(var(--hud-h,64px) + 10px)}
+  #board1{grid-area:board;height:auto;min-height:0;width:100%}
+  #board1 .zone{min-height:0;display:flex;flex-direction:column}
+  #board1 .zone h3,#board1 .zone .zsub{flex:0 0 auto}
+  #board1 .zcards{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    align-content:flex-start;padding:2px}
+  #tray1{grid-area:tray;height:auto;min-height:0;max-height:none;width:100%}
+  #tray1 .tray-scrollwrap{flex:1 1 auto;min-height:0;height:100%}
+  #tray1 .tray-scroll{height:100%;max-height:none;align-content:flex-start}
+  #tray1 .pcard{flex:0 0 auto;width:100%;font-size:16px;min-height:54px;padding:11px 14px}
+  .s1-actionbar{grid-area:bar}
+}
+@media(min-width:900px) and (max-height:760px){
+  .s1-play{min-height:470px}
+  #board1 .zone h3{font-size:19px}
+  #board1 .zone .zsub{font-size:11px}
+  #tray1 .pcard{font-size:15px;min-height:48px;padding:9px 12px}
+}
 </style>
 </head>
 <body>
@@ -1767,7 +1836,7 @@ body{overflow-x:clip}
   <div class="shead">
     <div class="kicker" style="color:var(--pink-deep)">第一階段 ‧ 滿分 30 分</div>
     <h2>汽車保險大考驗</h2>
-    <p>有些險種只保一格，有些會跨格——例如強制險同時保障車外的人和車內的人。線上版改成<b>多選</b>：8 種險各一張卡，<b>點一張卡，再點它保障的所有格子</b>（點一下選取、再點一下取消），全部格子都選對才算這張對。8 張卡的格子數加起來正好 12 格，全對換算滿分 30 分（每格 2.5 分，依答對格數比例換算）。<b>擺錯了不用重來</b>：在對答之前，格子裡的卡隨時可以直接拖到其他格子，或拖回下面牌卡區取消那一格（點一下格子裡的卡也會取消）。像超額責任險要放 3 格，用「點卡片、再點格子」一格一格點，通常比拖拉更輕鬆。<b>8 張卡都選好格子後</b>，按遊戲區最下方的「翻牌對答」看成績（還沒選完時，按鈕上會顯示還差幾張），對完答案同一顆按鈕會變成「前往第二關」。</p>
+    <p>有些險種只保一格，有些會跨格——例如強制險同時保障車外的人和車內的人。線上版改成<b>多選</b>：8 種險各一張卡，<b>點一張卡，再點它保障的所有格子</b>（點一下選取、再點一下取消），全部格子都選對才算這張對。8 張卡的格子數加起來正好 12 格，全對換算滿分 30 分（每格 2.5 分，依答對格數比例換算）。<b>擺錯了不用重來</b>：在對答之前，格子裡的卡隨時可以直接拖到其他格子，或拖回牌卡區取消那一格（點一下格子裡的卡也會取消）。像超額責任險要放 3 格，用「點卡片、再點格子」一格一格點，通常比拖拉更輕鬆。<b>8 張卡都選好格子後</b>，按遊戲區最下方的「翻牌對答」看成績（還沒選完時，按鈕上會顯示還差幾張），對完答案同一顆按鈕會變成「前往第二關」。</p>
     <p>「車內的人」指我方車內的<b>駕駛和乘客，兩者都算</b>；但要注意：駕駛人傷害險只保駕駛本人，乘客險只保乘客。倒數 <span class="timer" id="timer1">02:00</span>（挑戰模式），時間到自動結算，超時只是沒有時間獎勵，不算失敗。畫面最上方的分數列在遊戲時會先<b>縮合</b>起來省空間，只留總分小字；想看各關分數時，點右上角「展開分數」就會打開，看完再點「縮合」收起來。</p>
   </div>
 
@@ -2135,7 +2204,7 @@ if(_hudBtn)_hudBtn.addEventListener("click",function(){
   if(typeof sndSelect==="function")sndSelect();
 });
 var _curView="view-start";
-function showView(id){var changed=_curView!==id;_curView=id;$$(".view").forEach(function(v){v.classList.toggle("on",v.id===id)});setHudCollapsed(id!=="view-start");window.scrollTo({top:0,behavior:"smooth"});if(changed&&typeof showTransit==="function")showTransit(id);
+function showView(id){var changed=_curView!==id;_curView=id;$$(".view").forEach(function(v){v.classList.toggle("on",v.id===id)});setHudCollapsed(id!=="view-start");window.scrollTo({top:0,behavior:"instant"});if(changed&&typeof showTransit==="function")showTransit(id);
   /* Tray slider handles are sized from live layout; refresh them once
      the new view is actually on screen, or a handle measured while
      its stage was hidden stays invisible after entering the stage. */
@@ -2342,6 +2411,11 @@ S1_TYPES.forEach(function(t,i){s1Sel[i]=[]});
 var s1Order=shuffle(S1_TYPES.map(function(_,i){return i}));
 
 function renderS1(){
+  /* Keep the tray scroll position across re-renders: placing a card
+     used to rebuild the tray and jump it back to the top, so the
+     next card the player was looking at vanished (a big part of
+     "很難拖拉／滑動很卡" on desktop). */
+  var _psc1=document.getElementById("tray1-scroll"),prevTrayScroll1=_psc1?_psc1.scrollTop:0;
   var tray=$("#tray1");
   /* No explanatory label any more (the user asked for it to go): the
      freed space belongs to the cards themselves. Each card already
@@ -2393,7 +2467,7 @@ function renderS1(){
          remove just that zone. (Previously placed cards had no data-drag
          at all, so a wrong placement could not be re-dragged.) */
       if(!s1Scored)b.setAttribute("data-drag","s1c:"+i+":"+zone);
-      b.title="可以拖到其他格子，或拖回下面牌卡區取消這一格；點一下也會取消";
+      b.title="可以拖到其他格子，或拖回牌卡區取消這一格；點一下也會取消";
       b.addEventListener("click",function(){if(s1Scored)return;s1Cur=i;toggleZone1(zone)});
       box.appendChild(b);
     });
@@ -2414,6 +2488,7 @@ function renderS1(){
       ab.textContent=untouched>0?("翻牌對答（還差 "+untouched+" 張）"):"翻牌對答 ‧ 看成績";
     }
   }
+  if(prevTrayScroll1)sc1.scrollTop=prevTrayScroll1;
   initTray1Scroll();
 }
 /* Stage-1 card tray slider: same mechanism as the stage-3 tray — the
@@ -2421,6 +2496,14 @@ function renderS1(){
    only, the board above it never moves, and the chunky pink handle
    on the right is always visible, can be dragged directly, and its
    size/position mirror how far the cards are scrolled. */
+/* Scroll events fire far more often than frames; coalesce thumb
+   updates to one per animation frame so tray scrolling never does
+   layout reads (scrollHeight/clientHeight) more than once a frame. */
+var _thumbRAF={};
+function scheduleThumb(key,fn){
+  if(_thumbRAF[key])return;
+  _thumbRAF[key]=requestAnimationFrame(function(){_thumbRAF[key]=null;fn()});
+}
 function tray1Parts(){
   var sc=document.getElementById("tray1-scroll"),bar=document.getElementById("tray1-sbar"),thumb=document.getElementById("tray1-thumb");
   if(!sc||!bar||!thumb)return null;
@@ -2439,7 +2522,7 @@ function updateTray1Thumb(){
 function initTray1Scroll(){
   var p=tray1Parts(); if(!p)return;
   updateTray1Thumb();
-  p.sc.addEventListener("scroll",updateTray1Thumb,{passive:true});
+  p.sc.addEventListener("scroll",function(){scheduleThumb("Tray1",updateTray1Thumb)},{passive:true});
   var drag=null;
   p.thumb.addEventListener("pointerdown",function(e){
     e.preventDefault(); e.stopPropagation();
@@ -2462,7 +2545,7 @@ function initTray1Scroll(){
     p.sc.scrollTop+=dir*p.sc.clientHeight*0.8;
   });
 }
-window.addEventListener("resize",updateTray1Thumb);
+window.addEventListener("resize",function(){scheduleThumb("Tray1",updateTray1Thumb)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){updateTray1Thumb()});
 function sameSet(a,b){return a.length===b.length&&a.every(function(x){return b.indexOf(x)>=0})}
 function toggleZone1(zone){
@@ -2533,7 +2616,7 @@ function renderS2(keepTrayScroll){
      card re-renders without it, back at the top where the still-unused
      cards are. */
   var prevTrayScroll=0;
-  if(keepTrayScroll){var _psc=document.getElementById("tray2-scroll");if(_psc)prevTrayScroll=_psc.scrollTop}
+  {var _psc=document.getElementById("tray2-scroll");if(_psc)prevTrayScroll=_psc.scrollTop}
   var slots=$("#slots2"); slots.innerHTML="";
   for(var i=0;i<8;i++){
     /* Segment labels so the 8 steps read as two phases, not one long
@@ -2630,7 +2713,7 @@ function updateTray2Thumb(){
 function initTray2Scroll(){
   var p=tray2Parts(); if(!p)return;
   updateTray2Thumb();
-  p.sc.addEventListener("scroll",updateTray2Thumb,{passive:true});
+  p.sc.addEventListener("scroll",function(){scheduleThumb("Tray2",updateTray2Thumb)},{passive:true});
   var drag=null;
   p.thumb.addEventListener("pointerdown",function(e){
     e.preventDefault(); e.stopPropagation();
@@ -2653,7 +2736,7 @@ function initTray2Scroll(){
     p.sc.scrollTop+=dir*p.sc.clientHeight*0.8;
   });
 }
-window.addEventListener("resize",updateTray2Thumb);
+window.addEventListener("resize",function(){scheduleThumb("Tray2",updateTray2Thumb)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){updateTray2Thumb()});
 $("#btn-s2-clear").addEventListener("click",function(){if(s2Scored)return;s2Place={};s2Sel=null;renderS2()});
 var S2_RANK={"當事人登記聯單":0,"現場照片":1,"現場圖":1,"初步分析研判表":2,"申請對造住址資料":3,"申請調解書":4,"調解通知書":5,"調解書":6};
@@ -2752,7 +2835,7 @@ function renderTut(keepTrayScroll){
      bottom of the tray, dimmed and tagged with its zone. Cards can
      be dragged left into a zone, or tapped then tapped into place. */
   var prevTrayScroll=0;
-  if(keepTrayScroll){var _psc=document.getElementById("tut-tray-scroll");if(_psc)prevTrayScroll=_psc.scrollTop}
+  {var _psc=document.getElementById("tut-tray-scroll");if(_psc)prevTrayScroll=_psc.scrollTop}
   var tray=$("#tut-tray");
   tray.innerHTML='<span class="tray-label">教學題牌卡<br /><span class="tray-sub">往左拖進格子；不能請求的不用擺</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tut-tray-scroll"></div><div class="tray-sbar" id="tut-tray-sbar" role="scrollbar" aria-label="教學題牌卡捲動拉桿" aria-controls="tut-tray-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tut-tray-thumb"></div></div></div>';
   var scT=$("#tut-tray-scroll");
@@ -2817,7 +2900,7 @@ function updateTutTrayThumb(){
 function initTutTrayScroll(){
   var p=tutTrayParts(); if(!p)return;
   updateTutTrayThumb();
-  p.sc.addEventListener("scroll",updateTutTrayThumb,{passive:true});
+  p.sc.addEventListener("scroll",function(){scheduleThumb("TutTray",updateTutTrayThumb)},{passive:true});
   var drag=null;
   p.thumb.addEventListener("pointerdown",function(e){
     e.preventDefault(); e.stopPropagation();
@@ -2840,7 +2923,7 @@ function initTutTrayScroll(){
     p.sc.scrollTop+=dir*p.sc.clientHeight*0.8;
   });
 }
-window.addEventListener("resize",updateTutTrayThumb);
+window.addEventListener("resize",function(){scheduleThumb("TutTray",updateTutTrayThumb)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){updateTutTrayThumb()});
 $$("#tut3 .zone3").forEach(function(z){
   z.addEventListener("click",function(e){
@@ -2883,7 +2966,7 @@ function pickSit(i){
      button are all in one screen (the play area's scroll-margin
      already accounts for the banner height). Same for all 9
      situations and every round — they share this one layout. */
-  setTimeout(function(){syncS3BannerH(); var _p=document.querySelector(".s3-play");if(_p)_p.scrollIntoView({behavior:"smooth",block:"start"});updateTray3Thumb()},60);
+  setTimeout(function(){syncS3BannerH(); var _p=document.querySelector(".s3-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});updateTray3Thumb()},60);
 }
 /* The stage-3 board sticks under the sticky question banner; measure the
    banner's real height (it wraps differently per question and width) so
@@ -2907,7 +2990,7 @@ function renderS3(keepTrayScroll){
      so the tapped card does not jump away; placing one re-renders
      back at the top where the unused cards are. */
   var prevTrayScroll=0;
-  if(keepTrayScroll){var _psc=document.getElementById("tray3-scroll");if(_psc)prevTrayScroll=_psc.scrollTop}
+  {var _psc=document.getElementById("tray3-scroll");if(_psc)prevTrayScroll=_psc.scrollTop}
   var tray=$("#tray3");
   tray.innerHTML='<span class="tray-label">賠償請求牌卡共 20 張<br /><span class="tray-sub">往左拖進格子；不能請求的不用擺，留在這裡</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tray3-scroll"></div><div class="tray-sbar" id="tray3-sbar" role="scrollbar" aria-label="請求項目牌卡捲動拉桿" aria-controls="tray3-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tray3-thumb"></div></div></div>';
   var sc3=$("#tray3-scroll");
@@ -2981,7 +3064,7 @@ function updateTray3Thumb(){
 function initTray3Scroll(){
   var p=tray3Parts(); if(!p)return;
   updateTray3Thumb();
-  p.sc.addEventListener("scroll",updateTray3Thumb,{passive:true});
+  p.sc.addEventListener("scroll",function(){scheduleThumb("Tray3",updateTray3Thumb)},{passive:true});
   var drag=null;
   p.thumb.addEventListener("pointerdown",function(e){
     e.preventDefault(); e.stopPropagation();
@@ -3004,7 +3087,7 @@ function initTray3Scroll(){
     p.sc.scrollTop+=dir*p.sc.clientHeight*0.8;
   });
 }
-window.addEventListener("resize",updateTray3Thumb);
+window.addEventListener("resize",function(){scheduleThumb("Tray3",updateTray3Thumb)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){updateTray3Thumb()});
 function markTargets3(){$$("#board3 .zone3").forEach(function(z){z.classList.toggle("sel-target",s3Sel!=null)})}
 $$("#board3 .zone3").forEach(function(z){
@@ -3110,11 +3193,15 @@ $("#mode-practice").addEventListener("click",function(){gameMode="practice";this
 function stopAllTimers(){stopTimer("t1");stopTimer("t2");stopTimer("t3")}
 function goStage(n){
   stopAllTimers(); beep(660,.06);
-  if(n===1){if(s1Scored)resetS1();else{s1Order=shuffle(S1_TYPES.map(function(_,i){return i}));renderS1()} showView("view-s1"); startCountdown("t1",$("#timer1"),doScoreS1); return}
+  if(n===1){if(s1Scored)resetS1();else{s1Order=shuffle(S1_TYPES.map(function(_,i){return i}));renderS1()} showView("view-s1"); startCountdown("t1",$("#timer1"),doScoreS1);
+    /* Land on the play area itself (board + tray + check button in one
+       screen on a laptop), not on the long instructions above it —
+       the player can scroll up to re-read them any time. */
+    setTimeout(function(){var _p=document.querySelector(".s1-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});if(typeof updateTray1Thumb==="function")updateTray1Thumb()},30); return}
   if(n===2){if(s2Scored)resetS2();else{s2Order=shuffle(S2_DOCS.slice());renderS2()} showView("view-s2"); startCountdown("t2",$("#timer2"),doScoreS2);
     /* Land on the play area itself: left slots, right cards and the
        check button all in one screen, cards visible right away. */
-    setTimeout(function(){var _p=document.querySelector(".s2-play");if(_p)_p.scrollIntoView({behavior:"smooth",block:"start"});if(typeof updateTray2Thumb==="function")updateTray2Thumb()},380); return}
+    setTimeout(function(){var _p=document.querySelector(".s2-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});if(typeof updateTray2Thumb==="function")updateTray2Thumb()},30); return}
   /* Stage 3: countdown is per-round and starts when a situation card is picked (pickSit).
      If a round is already in progress and unscored, restart its countdown on entry —
      and reshuffle the claim-card tray, like every other stage entry. (Placements
@@ -3123,7 +3210,7 @@ function goStage(n){
   if(s3Sit!=null&&!s3Scored){s3Order=shuffle(CLAIMS.map(function(_,i){return i}));renderS3();startCountdown("t3",$("#timer3"),function(){doScoreS3()});
     /* Re-entering mid-round lands back on the play area: banner, left
        zones, right cards and the check button in one screen. */
-    setTimeout(function(){syncS3BannerH();var _p=document.querySelector(".s3-play");if(_p)_p.scrollIntoView({behavior:"smooth",block:"start"});updateTray3Thumb()},380)}
+    setTimeout(function(){syncS3BannerH();var _p=document.querySelector(".s3-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});updateTray3Thumb()},30)}
 }
 $("#btn-start").addEventListener("click",function(){goStage(1)});
 var _d1=$("#btn-direct-1"),_d2=$("#btn-direct-2"),_d3=$("#btn-direct-3");
@@ -3156,116 +3243,166 @@ $("#btn-again").addEventListener("click",function(){
    very edge), so a card from the tray at the bottom can reach a slot/board
    far above without lifting the finger. The tray is also sticky, and the
    board/slot areas are more compact, so most targets are already on screen. */
-var dragInfo=null, suppressClickUntil=0, dragLastX=0, dragLastY=0, dragScrollRAF=null;
+var dragInfo=null, suppressClickUntil=0, dragLastX=0, dragLastY=0, dragScrollRAF=null, dragFrameRAF=null, dragHintState=0;
 function dragEdgeSpeed(y){
-  var EDGE=110, H=window.innerHeight||600;
-  if(y<EDGE)return -Math.max(4,Math.round((EDGE-y)/5));
-  if(y>H-EDGE)return Math.max(4,Math.round((y-(H-EDGE))/5));
+  var EDGE=120, H=window.innerHeight||600;
+  if(y<EDGE)return -Math.max(5,Math.round((EDGE-y)/4.5));
+  if(y>H-EDGE)return Math.max(5,Math.round((y-(H-EDGE))/4.5));
   return 0;
 }
 function updateDragHints(y){
-  var s=dragEdgeSpeed(y), t=document.getElementById("drag-hint-top"), b=document.getElementById("drag-hint-bottom");
-  if(t)t.classList.toggle("on",s<0);
-  if(b)b.classList.toggle("on",s>0);
+  var sp=dragEdgeSpeed(y), st=sp<0?-1:(sp>0?1:0);
+  if(st===dragHintState)return; /* only touch the DOM when the hint changes */
+  dragHintState=st;
+  var t=document.getElementById("drag-hint-top"), b=document.getElementById("drag-hint-bottom");
+  if(t)t.classList.toggle("on",st<0);
+  if(b)b.classList.toggle("on",st>0);
 }
 function stopDragScroll(){
   if(dragScrollRAF){cancelAnimationFrame(dragScrollRAF);dragScrollRAF=null}
+  dragHintState=0;
   var t=document.getElementById("drag-hint-top"), b=document.getElementById("drag-hint-bottom");
   if(t)t.classList.remove("on"); if(b)b.classList.remove("on");
 }
+/* When the whole play area (board + tray + button) is already on
+   screen — stage 1 on a laptop, stages 2/3 everywhere — dragging a
+   card near the top/bottom edge must not shove the page around under
+   the pointer. Only auto-scroll when part of the play area is
+   off-screen. The rect is re-measured every 12 frames, not every
+   frame, to keep the drag loop free of layout reads. */
+function playAreaFullyVisible(kind){
+  var sel=kind.indexOf("s1")===0?".s1-play":kind.indexOf("s2")===0?".s2-play":kind.indexOf("tut")===0?".tut-play":".s3-play";
+  var el=document.querySelector(sel); if(!el)return false;
+  var r=el.getBoundingClientRect(), H=window.innerHeight||0;
+  return r.top>=-4&&r.bottom<=H+4;
+}
 function dragScrollStep(){
   if(!dragInfo||!dragInfo.moved){dragScrollRAF=null;return}
-  /* Every stage auto-scrolls the page while dragging, stage 1 included:
-     its board is in normal page flow now (full height, nothing clipped),
-     so holding a card near the top/bottom edge scrolls the page until
-     the far zone comes into reach — this is what lets a card be dragged
-     UP from the tray to the top zones. (An earlier build exempted stage 1
-     because its board was then locked inside a fixed-height frame; with
-     the frame gone, the exemption was exactly what made cards feel
-     impossible to drag up.) */
   var sp=dragEdgeSpeed(dragLastY);
-  /* Stage 2: all 8 order slots and the tray share one screen now, so
-     when the slots are fully in view there is nowhere the page needs
-     to scroll to — dragging a card up into slot 1 (near the top edge)
-     must not shove the whole play area around under the finger. Only
-     auto-scroll the page when the slots are partly off-screen. */
-  if(sp!==0&&dragInfo.kind&&(dragInfo.kind.indexOf("s2t:")===0||dragInfo.kind.indexOf("s2c:")===0)){
-    var sl=document.getElementById("slots2");
-    if(sl){var sr=sl.getBoundingClientRect();
-      if(sr.top>=0&&sr.bottom<=(window.innerHeight||0))sp=0;}
-  }
-  /* Stage 3 (tutorial included) is left/right on one screen too:
-     when the two zones are fully in view, dragging a card left into
-     車外的人 near the top or 別人的車 near the bottom must not
-     shove the whole play area around under the finger. */
-  if(sp!==0&&dragInfo.kind&&(dragInfo.kind.indexOf("s3t:")===0||dragInfo.kind.indexOf("s3c:")===0||dragInfo.kind.indexOf("tut:")===0||dragInfo.kind.indexOf("tutc:")===0)){
-    var bd=document.getElementById(dragInfo.kind.indexOf("tut")===0?"tut-board":"board3");
-    if(bd){var br=bd.getBoundingClientRect();
-      if(br.top>=0&&br.bottom<=(window.innerHeight||0))sp=0;}
+  if(sp!==0){
+    dragInfo.frameNo=(dragInfo.frameNo||0)+1;
+    if(dragInfo.frameNo%12===1||dragInfo.playVisible==null)dragInfo.playVisible=playAreaFullyVisible(dragInfo.kind);
+    if(dragInfo.playVisible)sp=0;
   }
   if(sp!==0){
-    window.scrollBy(0,sp);
-    /* ghost stays under the finger (client coords); the page moving under
-       it is what lets elementFromPoint find far-away targets on drop */
+    /* behavior:"instant" is essential: the page has CSS
+       scroll-behavior:smooth, which otherwise turns every one of
+       these per-frame scrollBy calls into its own glide animation —
+       the page then lags and rubber-bands behind the card, which
+       reads as "拖不動、滑動很卡" on a Mac trackpad. */
+    window.scrollBy({top:sp,behavior:"instant"});
     positionGhost();
+    scheduleDragFrame(); /* targets moved under the pointer: re-highlight */
   }
-  updateDragHints(dragLastY);
+  updateDragHints(sp<0?0:(sp>0?(window.innerHeight||600):(window.innerHeight||600)/2));
   dragScrollRAF=requestAnimationFrame(dragScrollStep);
 }
 function startDragScroll(){if(!dragScrollRAF)dragScrollRAF=requestAnimationFrame(dragScrollStep)}
-/* The ghost card is positioned by transform (cheap to update every
-   pointermove, no layout thrash) and anchored to the exact spot the
-   finger grabbed the card — grabDX/grabDY are measured at pointerdown,
-   so the card never jumps sideways the moment the drag starts. */
+/* The ghost card is positioned by transform only (no layout reads:
+   its width is cached when the drag starts) and anchored to the
+   exact spot the pointer grabbed the card, so it tracks the mouse
+   or finger 1:1 with no jump and no scale-up blur. */
 function positionGhost(){
   if(!dragInfo||!dragInfo.ghost)return;
   var gx=dragLastX-dragInfo.grabDX, gy=dragLastY-dragInfo.grabDY;
-  /* Keep the whole dragged card on screen: grabbing a full-width tray
-     card near its right end would otherwise push most of the card off
-     the phone's right edge while dragging up into the board. */
-  var gw=dragInfo.ghost.offsetWidth*1.07, vw=window.innerWidth||0;
-  if(vw&&gw<vw)gx=Math.max(2,Math.min(gx,vw-gw-2));
-  dragInfo.ghost.style.transform="translate("+gx+"px,"+gy+"px) scale(1.07) rotate(-2deg)";
+  var gw=dragInfo.ghostW||0, vw=window.innerWidth||0;
+  if(vw&&gw&&gw<vw)gx=Math.max(2,Math.min(gx,vw-gw-2));
+  dragInfo.ghost.style.transform="translate("+gx+"px,"+gy+"px) rotate(-1.5deg)";
+}
+/* Drop targets for a card kind, for hover highlight and snapping. */
+function dragTargets(kind){
+  var tk=kind.split(":")[0], sel=null;
+  if(tk==="s1t"||tk==="s1c")sel="#board1 .zone";
+  else if(tk==="s2t"||tk==="s2c")sel="#slots2 .slot";
+  else if(tk==="s3t"||tk==="s3c")sel="#board3 .zone3";
+  else if(tk==="tut"||tk==="tutc")sel="#tut-board .zone3";
+  var list=sel?$$ (sel):[];
+  if(kind.indexOf("c:")>0){
+    var traySel=tk==="s1c"?"#tray1":tk==="s2c"?"#tray2":tk==="s3c"?"#tray3":"#tut-tray";
+    var tray=document.querySelector(traySel); if(tray)list.push(tray);
+  }
+  return list;
+}
+/* The target under the pointer — or, when the pointer is just
+   outside every target, the nearest target within snap range, so
+   releasing a card near a zone/slot still lands it there instead
+   of bouncing back (trackpad drags rarely end pixel-perfect). */
+function snapTarget(kind,x,y){
+  var hov=document.elementFromPoint(x,y);
+  var exact=hov&&hov.closest?hov.closest("#board1 .zone,#board3 .zone3,#tut-board .zone3,#slots2 .slot"):null;
+  if(exact)return exact;
+  if(kind.indexOf("c:")>0&&hov&&hov.closest){
+    var tray=hov.closest("#tray1,#tray2,#tray3,#tut-tray");
+    if(tray)return tray;
+  }
+  var SNAP=68, best=null, bestD=SNAP;
+  dragTargets(kind).forEach(function(el){
+    var r=el.getBoundingClientRect();
+    var dx=x<r.left?r.left-x:(x>r.right?x-r.right:0);
+    var dy=y<r.top?r.top-y:(y>r.bottom?y-r.bottom:0);
+    var d=Math.hypot(dx,dy);
+    if(d<bestD){bestD=d;best=el}
+  });
+  return best;
+}
+function updateDragHover(){
+  if(!dragInfo||!dragInfo.moved)return;
+  var hz=snapTarget(dragInfo.kind,dragLastX,dragLastY);
+  if(hz===dragInfo.hoverEl)return;
+  if(dragInfo.hoverEl)dragInfo.hoverEl.classList.remove("drop-hover");
+  dragInfo.hoverEl=hz;
+  if(hz)hz.classList.add("drop-hover");
+}
+/* Pointermove can fire far more often than frames (trackpads,
+   high-polling mice); coalesce ghost + highlight work to one
+   update per animation frame so the card follows smoothly
+   instead of queueing layout work behind every event. */
+function scheduleDragFrame(){
+  if(dragFrameRAF)return;
+  dragFrameRAF=requestAnimationFrame(function(){
+    dragFrameRAF=null;
+    if(!dragInfo||!dragInfo.moved)return;
+    positionGhost();
+    updateDragHover();
+  });
 }
 document.addEventListener("click",function(e){if(Date.now()<suppressClickUntil){e.stopImmediatePropagation();e.preventDefault()}},true);
+/* Never let the browser's native HTML drag (images, selected text)
+   steal a card drag on desktop Chrome. */
+document.addEventListener("dragstart",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("[data-drag],img"))e.preventDefault();
+});
 document.addEventListener("pointerdown",function(e){
+  if(e.isPrimary===false)return;
+  if(e.pointerType==="mouse"&&e.button!==0)return;
   var el=e.target&&e.target.closest?e.target.closest("[data-drag]"):null;
   if(!el)return;
   dragLastX=e.clientX; dragLastY=e.clientY;
   var r0=el.getBoundingClientRect();
-  dragInfo={kind:el.getAttribute("data-drag"),el:el,x0:e.clientX,y0:e.clientY,moved:false,ghost:null,
+  dragInfo={kind:el.getAttribute("data-drag"),el:el,x0:e.clientX,y0:e.clientY,moved:false,ghost:null,ghostW:0,hoverEl:null,playVisible:null,frameNo:0,
     grabDX:e.clientX-r0.left,grabDY:e.clientY-r0.top,
-    ptrType:e.pointerType||"",inTray1:!!(el.closest&&el.closest("#tray1")),
+    ptrType:e.pointerType||"",
+    /* Low lift threshold: a trackpad click-drag moves in small
+       increments, and the old 8px made cards feel stuck before
+       they lifted. 4px for mouse, 7px for touch (tap jitter). */
+    threshold:e.pointerType==="mouse"?4:7,
     trayScroll:(el.closest&&el.closest("#tray1"))?"tray1-scroll":((el.closest&&el.closest("#tray2"))?"tray2-scroll":((el.closest&&el.closest("#tray3"))?"tray3-scroll":((el.closest&&el.closest("#tut-tray"))?"tut-tray-scroll":null))),
     scrollDist:0};
 });
 document.addEventListener("pointermove",function(e){
-  if(!dragInfo)return;
+  if(!dragInfo||e.isPrimary===false)return;
   var prevY=dragLastY;
   dragLastX=e.clientX; dragLastY=e.clientY;
-  /* Stage 1 tray: a gentle swipe that stays inside the tray scrolls ONLY
-     the tray — the big board above it stays put. BUT a clear upward drag
-     (finger moved up 16px+ from where it touched down) starts card-drag
-     mode right away, even while the finger is still inside the tray.
-     Previously ANY movement inside the tray was hijacked for scrolling
-     until the finger left the tray's top edge — so the bottom-most card
-     (超額責任險, the last card) needed the longest drag of all before
-     dragging even began, and it needs three successful drops. */
+  /* Touch only: a gentle swipe that stays inside the tray scrolls
+     ONLY the tray; a clear drag toward the targets (up in stage 1,
+     left in stages 2/3 where cards sit right of their targets)
+     starts card-drag mode right away. Mouse/trackpad never takes
+     this path — the wheel and the tray slider scroll the tray. */
   if(!dragInfo.moved&&dragInfo.trayScroll&&dragInfo.ptrType!=="mouse"){
     var totalDy=e.clientY-dragInfo.y0;
     var upwardIntent=totalDy<-16;
-    /* Stage 2 and stage 3 (tutorial included) cards sit RIGHT of
-       their targets: a clear leftward drag (16px+) is card-drag
-       intent too, not tray scrolling — without this the tray-scroll
-       gesture swallows every right-to-left drag and the card never
-       lifts. */
     var leftwardIntent=(dragInfo.trayScroll==="tray2-scroll"||dragInfo.trayScroll==="tray3-scroll"||dragInfo.trayScroll==="tut-tray-scroll")&&(e.clientX-dragInfo.x0)<-16;
     if(!upwardIntent&&!leftwardIntent){
-      /* The cards now live in their own scroll area (#tray1-scroll /
-         #tray3-scroll); a gentle swipe scrolls THAT area only, so the
-         board above stays exactly where it is. A clear upward drag
-         starts card-drag mode at once, in stage 3 just as in stage 1,
-         so a card can be pulled straight up into the zones. */
       var trayEl=document.getElementById(dragInfo.trayScroll);
       var tr=trayEl?trayEl.getBoundingClientRect():null;
       if(tr&&e.clientY>=tr.top-8){
@@ -3276,34 +3413,18 @@ document.addEventListener("pointermove",function(e){
       }
     }
   }
-  if(!dragInfo.moved&&Math.hypot(e.clientX-dragInfo.x0,e.clientY-dragInfo.y0)>8){
+  if(!dragInfo.moved&&Math.hypot(e.clientX-dragInfo.x0,e.clientY-dragInfo.y0)>dragInfo.threshold){
     dragInfo.moved=true;
     var g=dragInfo.el.cloneNode(true); g.classList.add("drag-ghost");
-    g.style.width=dragInfo.el.offsetWidth+"px";
+    dragInfo.ghostW=dragInfo.el.offsetWidth;
+    g.style.width=dragInfo.ghostW+"px";
     document.body.appendChild(g); dragInfo.ghost=g;
     dragInfo.el.classList.add("drag-src");
-    /* Light up every legal drop target for this card right away, so
-       the player can see where the card may land before moving. */
-    var tk=dragInfo.kind.split(":")[0];
-    if(tk==="s1t"||tk==="s1c")$$("#board1 .zone").forEach(function(z){z.classList.add("sel-target")});
-    if(tk==="s2t"||tk==="s2c")$$("#slots2 .slot").forEach(function(z){z.classList.add("sel-target")});
-    if(tk==="s3t"||tk==="s3c")$$("#board3 .zone3").forEach(function(z){z.classList.add("sel-target")});
-    if(tk==="tut"||tk==="tutc")$$("#tut-board .zone3").forEach(function(z){z.classList.add("sel-target")});
+    dragTargets(dragInfo.kind).forEach(function(z){z.classList.add("sel-target")});
     positionGhost();
     startDragScroll();
   }
-  if(dragInfo.moved&&dragInfo.ghost){
-    positionGhost();
-    /* Highlight the drop target currently under the finger — a board
-       zone, an order slot, or (for an already-placed card) the tray
-       below, so dragging a card back down to cancel reads as clearly
-       as dropping it into a cell. */
-    var hov=document.elementFromPoint(e.clientX,e.clientY);
-    var hz=hov&&hov.closest?hov.closest("#board1 .zone,#board3 .zone3,#tut-board .zone3,#slots2 .slot"):null;
-    if(!hz&&hov&&hov.closest&&dragInfo.kind.indexOf("c:")>0)hz=hov.closest("#tray1,#tray2,#tray3,#tut-tray");
-    $$(".drop-hover").forEach(function(x){if(x!==hz)x.classList.remove("drop-hover")});
-    if(hz)hz.classList.add("drop-hover");
-  }
+  if(dragInfo.moved)scheduleDragFrame();
 },{passive:true});
 function clearDragMarks(){
   $$(".drop-hover").forEach(function(x){x.classList.remove("drop-hover")});
@@ -3314,25 +3435,25 @@ function clearDragMarks(){
   if(typeof markTutTargets==="function")markTutTargets();
 }
 document.addEventListener("pointerup",function(e){
-  if(!dragInfo)return;
+  if(!dragInfo||e.isPrimary===false)return;
   var d=dragInfo; dragInfo=null;
+  if(dragFrameRAF){cancelAnimationFrame(dragFrameRAF);dragFrameRAF=null}
   stopDragScroll();
   if(d.ghost)d.ghost.remove();
   clearDragMarks();
   if(!d.moved){if(d.scrollDist>10)suppressClickUntil=Date.now()+350;return}
-  var dropEl=document.elementFromPoint(e.clientX,e.clientY);
-  var placed=handleDrop(d.kind,dropEl);
+  dragLastX=e.clientX; dragLastY=e.clientY;
+  var dropEl=snapTarget(d.kind,e.clientX,e.clientY);
+  var placed=dropEl?handleDrop(d.kind,dropEl):false;
   if(placed){
     suppressClickUntil=Date.now()+350;
-    /* One clear flash on the cell that received the card, so the
-       player can see exactly where it landed. */
-    var fz=dropEl&&dropEl.closest?dropEl.closest("#board1 .zone,#board3 .zone3,#tut-board .zone3,#slots2 .slot"):null;
+    var fz=dropEl.closest?dropEl.closest("#board1 .zone,#board3 .zone3,#tut-board .zone3,#slots2 .slot"):null;
     if(fz){fz.classList.remove("just-dropped");void fz.offsetWidth;fz.classList.add("just-dropped");
       setTimeout(function(){fz.classList.remove("just-dropped")},480)}
   }
   else sndReturn();
 });
-document.addEventListener("pointercancel",function(){stopDragScroll();clearDragMarks();if(dragInfo&&dragInfo.ghost)dragInfo.ghost.remove();dragInfo=null});
+document.addEventListener("pointercancel",function(){if(dragFrameRAF){cancelAnimationFrame(dragFrameRAF);dragFrameRAF=null}stopDragScroll();clearDragMarks();if(dragInfo&&dragInfo.ghost)dragInfo.ghost.remove();dragInfo=null});
 /* Tap-to-place on a long page: after picking a card in the tray, bring its
    target board/slots into view if they are off-screen, so the player does
    not have to scroll hunting for where to tap. */
@@ -3345,7 +3466,7 @@ function ensureTargetVisible(kind){
     /* Stage 2/3 play areas are one screen tall: align the top under
        the score bar (stage 3's scroll-margin also clears the sticky
        situation banner) so zones, tray and button are all in view. */
-    el.scrollIntoView({behavior:"smooth",block:(kind.indexOf("s2t:")===0||kind.indexOf("s3t:")===0||kind.indexOf("tut:")===0)?"start":"center"});
+    el.scrollIntoView({behavior:"instant",block:(kind.indexOf("s2t:")===0||kind.indexOf("s3t:")===0||kind.indexOf("tut:")===0)?"start":"center"});
   }
 }
 document.addEventListener("click",function(e){
