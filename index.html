@@ -384,7 +384,6 @@ details.fold .fold-body p{margin:6px 0}
 @keyframes flipY{0%{transform:rotateY(0)}50%{transform:rotateY(90deg) scale(1.07)}100%{transform:rotateY(0)}}
 @keyframes snapPop{0%{transform:scale(1.25)}100%{transform:scale(1)}}
 @keyframes confettiFall{0%{transform:translateY(-4vh) rotate(0)}100%{transform:translateY(105vh) rotate(720deg)}}
-@keyframes comboPop{0%{transform:scale(1.6)}100%{transform:scale(1)}}
 .mascot{display:flex;align-items:flex-end;gap:12px;justify-content:center;margin-top:14px}
 .mascot svg{animation:bob 2.6s ease-in-out infinite;flex:none}
 .bubble{background:var(--card);border:2px solid var(--teal);border-radius:14px;padding:10px 14px;font-size:17px;line-height:1.65;max-width:430px;position:relative;text-align:left}
@@ -395,8 +394,6 @@ details.fold .fold-body p{margin:6px 0}
 .snap{animation:snapPop .22s ease}
 .drag-ghost{position:fixed;z-index:300;pointer-events:none;transform:scale(1.1) rotate(-2deg);box-shadow:0 16px 34px rgba(0,0,0,.3);opacity:.96}
 [data-drag]{touch-action:none;user-select:none;-webkit-user-select:none}
-#combo{position:fixed;top:64px;right:14px;z-index:150;background:#ff8a00;color:#fff;font-weight:900;font-size:17px;padding:9px 16px;border-radius:999px;box-shadow:0 8px 20px rgba(255,138,0,.45);display:none}
-#combo.on{display:block;animation:comboPop .25s ease}
 .stars{font-size:32px;letter-spacing:6px;color:#f5a623;line-height:1.2}
 .stars .off{color:rgba(128,128,128,.35)}
 .confetti-wrap{position:fixed;inset:0;z-index:120;pointer-events:none;overflow:hidden}
@@ -515,7 +512,6 @@ h1,h2,h3,.scorebig,.tnum,.timer,.sumline .amt,.eqline .finalamt{font-family:"Bal
 .chip.nav:active{transform:translate(2px,2px);box-shadow:0 0 0 rgba(0,0,0,0)}
 .sndbtn{border:2.5px solid #26264f;background:#fffef8;color:#26264f;box-shadow:2.5px 2.5px 0 rgba(38,38,79,.85);border-radius:999px}
 .sndbtn:active{transform:translate(2px,2px);box-shadow:none}
-#combo{background:#ff5d9e;border:3px solid #26264f;box-shadow:var(--hard)}
 
 /* Hero & headings: big bubbly type */
 .hero{border:4px solid #26264f;border-radius:28px;box-shadow:var(--shadow)}
@@ -1819,12 +1815,11 @@ details.fold>summary:after{font-size:19px}
    收斂上下內距與列距。平板／桌面也收斂內距與列距，標題
    大字與 17px 字體下限全部維持。
    ============================================================ */
-.hud-mini .mini-total,.hud-mini .mini-bonus{white-space:nowrap}
+.hud-mini .mini-total{white-space:nowrap}
 @media(max-width:640px){
   .hud.collapsed .hud-in{padding:8px 10px 9px;row-gap:6px;column-gap:6px;align-items:center}
   .hud.collapsed .hud-mini{display:flex;flex-direction:column;align-items:flex-start;
     flex:none;margin-left:0;line-height:1.25}
-  .hud.collapsed .mini-sep{display:none}
   .hud.collapsed .hud-tools{flex:none;flex-wrap:nowrap;margin-left:auto;gap:4px}
   .hud.collapsed .homebtn,.hud.collapsed .sndbtn,.hud.collapsed .hud-toggle{
     padding:6px 7px;min-height:42px}
@@ -1962,7 +1957,7 @@ h1,h2,h3,h4,.kicker,.hud-title,
 .hero-slogan p,.hero-cap p,.level-select p,.foot,
 .shead p,.feedback p,.calc-links .calc-lead,.calc-links-note,
 [style*="text-align:center"],
-#tut-msg,#bonus1,#bonus2,#bonus3,#final-stars-line,#final-bonus,
+#tut-msg,#final-stars-line,
 #final-cheer,#final-skip-note,#s4-covered,.sharebox p,.badge-wrap,
 .hintline,.skip-note,.figcap,.lit-note,.bubble,.xcard p,
 .result h3,.scorecard h2,.sc-label,.sc-title,.total-line,
@@ -2042,13 +2037,12 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
 <body>
 <div class="hud" id="hud"><div class="hud-in">
   <span class="hud-title">你的權利 ‧ 我來守護</span>
-  <span class="hud-mini" id="hud-mini"><span class="mini-total">總分 0/100</span><span class="mini-sep"> ‧ </span><span class="mini-bonus">獎勵 +0</span></span>
+  <span class="hud-mini" id="hud-mini"><span class="mini-total">總分 0/100</span></span>
   <div class="hud-chips">
     <span class="chip nav" id="chip1" role="button" tabindex="0" title="點此直接前往第一關">第一關 <b>— / 24</b></span>
     <span class="chip nav" id="chip2" role="button" tabindex="0" title="點此直接前往第二關">第二關 <b>— / 16</b></span>
     <span class="chip nav" id="chip3" role="button" tabindex="0" title="點此直接前往第三關">第三關 <b>— / 60</b></span>
     <span class="chip total" id="chipT">總分 <b>0 / 100</b></span>
-    <span class="chip" id="chipB">獎勵 <b>+0</b></span>
   </div>
   <div class="hud-tools">
     <button class="homebtn" id="btn-home" aria-label="回首頁">回首頁</button>
@@ -2056,7 +2050,6 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     <button class="hud-toggle" id="btn-hud-toggle" aria-expanded="true" aria-controls="hud">收起 ▴</button>
   </div>
 </div></div>
-<div id="combo"></div>
 <div id="transit" aria-hidden="true">
   <span class="t-label" id="transit-label">前往下一關…</span>
   <div class="t-dash"></div>
@@ -2079,7 +2072,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   <div class="hero-cap">
     <div class="hero-slogan">
       <svg width="86" height="96" viewBox="0 0 100 112" aria-hidden="true"><path d="M50 4 L90 16 V52 C90 80 72 98 50 108 C28 98 10 80 10 52 V16 Z" fill="#12a5b8" stroke="#e8a317" stroke-width="5"/><path d="M50 16 L79 25 V52 C79 72 66 86 50 94 C34 86 21 72 21 52 V25 Z" fill="#7fd4e6"/><circle cx="38" cy="48" r="5" fill="#083f52"/><circle cx="62" cy="48" r="5" fill="#083f52"/><path d="M36 64 Q50 76 64 64" stroke="#083f52" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="29" cy="59" r="4.5" fill="#f2a9c6"/><circle cx="71" cy="59" r="4.5" fill="#f2a9c6"/><path d="M50 24 l3.2 6.6 7.3 1 -5.3 5.1 1.3 7.2 -6.5 -3.4 -6.5 3.4 1.3 -7.2 -5.3 -5.1 7.3 -1 Z" fill="#e8a317"/></svg>
-      <p><span class="nb">跟我一起來闖三關！</span><span class="nb">人就是人，</span><span class="nb">財損就財損，</span><span class="nb">而且要擺對位置喔！</span><span class="nb">每關 2 分鐘，</span><span class="nb">連續答對，</span><span class="nb">分數會有加倍計算。</span></p>
+      <p><span class="nb">跟我一起來闖三關！</span><span class="nb">人就是人，</span><span class="nb">財損就財損，</span><span class="nb">而且要擺對位置喔！</span><span class="nb">每關 2 分鐘。</span></p>
     </div>
     <div class="pillrow">
       <span class="pill">適合 10 歲以上</span><span class="pill">原版 1～4 位玩家</span><span class="pill">單人版：自己闖三關</span><span class="pill">滿分 100 分</span><span class="pill cartoon-badge">卡通活潑版</span>
@@ -2149,7 +2142,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <li><b>第二關 ‧ 車禍文件：</b><span class="nb">8 張文件卡，</span><span class="nb">依車禍處理順序排好。</span></li>
       <li><b>第三關 ‧ 賠償請求：</b><span class="nb">看情境題，</span><span class="nb">能請求的卡才擺進格子，</span><span class="nb">不能請求的留著不擺。</span></li>
       <li><b>操作小技巧：</b><span class="nb">牌卡區上下滑就能捲動牌卡；</span><span class="nb">要拿卡，先左右拖一下。</span><span class="nb">擺錯可拖回來，或點格子裡的卡拿回。</span></li>
-      <li><b>對答看分數：</b><span class="nb">每關擺好按「翻牌對答」，</span><span class="nb">三關合計滿分 100 分。</span><span class="nb">連續答對 2 張起，</span><span class="nb">每張多加 1 分獎勵</span><span class="nb">（不計入 100 分）。</span></li>
+      <li><b>對答看分數：</b><span class="nb">每關擺好按「翻牌對答」，</span><span class="nb">三關合計滿分 100 分。</span></li>
     </ol>
   </div>
 
@@ -2316,7 +2309,6 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   <div class="result r-pink" id="result1">
     <div class="stars" id="stars1"></div>
     <h3>第一關成績 <span class="scorebig" id="score1-num">0</span> / 24 分 <span class="titlebadge" id="title1"></span></h3>
-    <p id="bonus1" style="font-weight:800"></p>
     <p><span class="nb">計分卡稱號：</span><span class="nb">0～4 分 買錯保險了 ‧</span><span class="nb">5～8 分 要努力 ‧</span><span class="nb">9～12 分 快要變高手 ‧</span><span class="nb">13～16 分 車險難不倒 ‧</span><span class="nb">17～20 分 車險高手 ‧</span><span class="nb">21～24 分 超級厲害</span></p>
     <div id="review1"></div>
     <p><b>這一關要記住的：</b></p>
@@ -2378,7 +2370,6 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   <div class="result r-purple" id="result2">
     <div class="stars" id="stars2"></div>
     <h3>第二關成績 <span class="scorebig" id="score2-num">0</span> / 16 分 <span class="titlebadge" id="title2"></span></h3>
-    <p id="bonus2" style="font-weight:800"></p>
     <p><span class="nb">計分卡稱號：</span><span class="nb">0～4 分 趕快再認識 ‧</span><span class="nb">5～8 分 差一點點 ‧</span><span class="nb">9～12 分 快要變高手 ‧</span><span class="nb">13～16 分 萬事俱備</span></p>
     <div id="review2"></div>
     <p><b>這一關要記住的：</b></p>
@@ -2466,7 +2457,6 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     <div class="result r-green" id="result3">
       <div class="stars" id="stars3"></div>
       <h3>本回合成績 <span class="scorebig" id="score3-num">0</span> / <span id="score3-max">20</span> 分</h3>
-      <p id="bonus3" style="font-weight:800"></p>
       <div id="review3"></div>
       <p><b>再想一步：</b><span class="nb">「車外的人」靠強制險、</span><span class="nb">第三人、超額；</span><span class="nb">「別人的車」靠第三人、</span><span class="nb">超額。</span></p>
       <div class="toolbar"><button class="tbtn primary" id="btn-s3-next">進行下一回合</button></div>
@@ -2495,7 +2485,6 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     <svg width="142" height="159" viewBox="0 0 100 112" role="img" aria-label="守護者徽章"><path d="M50 4 L90 16 V52 C90 80 72 98 50 108 C28 98 10 80 10 52 V16 Z" fill="#12a5b8" stroke="#e8a317" stroke-width="5"/><path d="M50 16 L79 25 V52 C79 72 66 86 50 94 C34 86 21 72 21 52 V25 Z" fill="#7fd4e6"/><path d="M50 28 l4.4 9 9.9 1.4 -7.2 7 1.7 9.8 -8.8 -4.6 -8.8 4.6 1.7 -9.8 -7.2 -7 9.9 -1.4 Z" fill="#e8a317"/><text x="50" y="88" text-anchor="middle" font-size="12" font-weight="900" fill="#083f52">守護者</text></svg>
     <div class="stars" id="stars-final"></div>
     <p style="font-weight:900;font-size:17px;margin:6px 0 0" id="final-stars-line"></p>
-    <p style="font-weight:800;color:var(--ink-soft);margin:2px 0 0" id="final-bonus"></p>
     <p style="font-weight:900;font-size:17px;margin:4px 0 0" id="final-cheer"></p>
   </div>
   <div class="btnrow">
@@ -2616,7 +2605,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.12</div>
+  <div class="app-version" id="appVersion">v1.13</div>
 </section>
 
 </div>
@@ -2766,14 +2755,8 @@ function startCountdown(key,el,onExpire){
 function resetTimerEl(el){el.classList.remove("danger");el.textContent=gameMode==="practice"?"練習模式":"02:00"}
 function stopTimer(key){if(timers[key]){clearInterval(timers[key]);delete timers[key]}}
 
-/* ---------- scoring feedback: flip, +1 float, combo, stars ---------- */
-var comboTimer=null;
-function showCombo(n){
-  var c=$("#combo");
-  if(n>=2){c.textContent="COMBO 連對 "+n+" 張！獎勵 +1 分";c.classList.remove("on");void c.offsetWidth;c.classList.add("on");}
-  clearTimeout(comboTimer);
-  comboTimer=setTimeout(function(){c.classList.remove("on")},1700);
-}
+/* ---------- scoring feedback: flip, +1 float, stars ----------
+   連續答對不另外加分，也沒有時間獎勵。 */
 function floatPlus(el){
   var r=el.getBoundingClientRect(), s=document.createElement("span");
   s.className="float-plus"; s.textContent="+1";
@@ -2792,8 +2775,8 @@ function animateFeedback(els,done,getExplain){
   function step(){
     if(i>=els.length){setTimeout(function(){if(done)done()},320);return}
     var el=els[i++]; el.classList.add("flip-anim");
-    if(el.classList.contains("ok")){combo++; floatPlus(el); if(combo>=2){sndOk(); setTimeout(function(){sndCombo(combo)},140)}else sndOk(); showCombo(combo); setTimeout(step,300)}
-    else{el.classList.add("shake"); sndBad(); combo=0; showCombo(0);
+    if(el.classList.contains("ok")){combo++; floatPlus(el); if(combo>=2){sndOk(); setTimeout(function(){sndCombo(combo)},140)}else sndOk(); setTimeout(step,300)}
+    else{el.classList.add("shake"); sndBad(); combo=0;
       var html=getExplain?getExplain(el):null;
       if(html){$("#xmodal-body").innerHTML=html;$("#xmodal").classList.add("on");
         var resume=function(){$("#xmodal").classList.remove("on");$("#xmodal-btn").removeEventListener("click",resume);setTimeout(step,200)};
@@ -2827,15 +2810,10 @@ function iconHTML(t){if(t==="p")return svgP;if(t==="c")return svgC;return svgP+s
    第二關滿分 16（8 張文件卡，每張排對位置 2 分，現場照片／現場圖互換不扣分）、
    第三關滿分 60（三回合，每回合 20 分，20 張卡每張判斷對 1 分、答錯 0 分不倒扣；
    能請求擺對格、不能請求不擺都算對），總分 100。
-   獎勵分另外算、不計入 100 分：對答翻牌時連續答對 2 張起，每張多加 1 分
-   （連對 N 張的該段獎勵＝N−1）。沒有時間獎勵：挑戰模式只倒數、時間到自動結算。
-   S.bonusParts 分關記錄獎勵，重玩某關時該關獎勵先歸零再重算，不會重複累加。
+   沒有獎勵分、也沒有時間獎勵：挑戰模式只倒數、時間到自動結算。
    第四關教學試算不計分。 */
 var S3_MAX=[20,20,20];
-var S={s1:null,s2:null,s3:[null,null,null],bonus:0,bonusParts:{s1:0,s2:0,s3:[0,0,0]}};
-function comboBonus(oks){var run=0,total=0;oks.forEach(function(ok){if(ok){run++;if(run>=2)total++}else run=0});return total}
-function setBonusPart(key,val){if(key==="s3")S.bonusParts.s3[s3Round]=val;else S.bonusParts[key]=val;
-  S.bonus=S.bonusParts.s1+S.bonusParts.s2+S.bonusParts.s3.reduce(function(a,x){return a+x},0)}
+var S={s1:null,s2:null,s3:[null,null,null]};
 function totalScore(){var t=0;if(S.s1!=null)t+=S.s1;if(S.s2!=null)t+=S.s2;S.s3.forEach(function(x){if(x!=null)t+=x});return t}
 function refreshChips(){
   $("#chip1").innerHTML="第一關 <b>"+(S.s1==null?"—":S.s1)+" / 24</b>"; $("#chip1").classList.toggle("done",S.s1!=null);
@@ -2843,8 +2821,7 @@ function refreshChips(){
   var s3=S.s3.reduce(function(a,x){return a+(x||0)},0), s3done=S.s3.every(function(x){return x!=null});
   $("#chip3").innerHTML="第三關 <b>"+(S.s3.every(function(x){return x==null})?"—":s3)+" / 60</b>"; $("#chip3").classList.toggle("done",s3done);
   $("#chipT").innerHTML="總分 <b>"+totalScore()+" / 100</b>";
-  $("#chipB").innerHTML="獎勵 <b>+"+S.bonus+"</b>";
-  var _hm=$("#hud-mini"); if(_hm)_hm.innerHTML='<span class="mini-total">總分 '+totalScore()+'/100</span><span class="mini-sep"> ‧ </span><span class="mini-bonus">獎勵 +'+S.bonus+"</span>";
+  var _hm=$("#hud-mini"); if(_hm)_hm.innerHTML='<span class="mini-total">總分 '+totalScore()+'/100</span>';
   ["#rchip1","#rchip2","#rchip3"].forEach(function(id,i){var el=$(id);if(el)el.innerHTML="第"+"一二三"[i]+"回合 <b>"+(S.s3[i]==null?"—":S.s3[i])+" / "+S3_MAX[i]+"</b>"});
 }
 function title1(s){return s<=4?"買錯保險了":s<=8?"要努力":s<=12?"快要變高手":s<=16?"車險難不倒":s<=20?"車險高手":"超級厲害"}
@@ -3039,13 +3016,9 @@ function doScoreS1(){
   var score=raw*2;
   S.s1=score;
   renderS1();
-  /* 連對獎勵跟翻牌動畫同一順序（牌卡區由上而下）：連對 2 張起每張 +1，
-     畫面跳出的 COMBO 與實際獎勵分一致。 */
-  var cb=comboBonus($$("#tray1 .pcard").map(function(el){return el.classList.contains("ok")}));
-  setBonusPart("s1",cb); refreshChips();
+  refreshChips();
   $("#score1-num").textContent=score; $("#title1").textContent=title1(score);
   $("#stars1").innerHTML=starStr(score,24);
-  $("#bonus1").textContent=(cb>0?("連續答對獎勵 +"+cb+" 分（不計入 100 分總分）"):"");
   var rv=$("#review1");
   var wrongT=S1_TYPES.filter(function(t,i){return !sameSet(s1Sel[i],t.zones)});
   if(wrongT.length===0){rv.innerHTML="<p><b>8 張全對、12 格全對！</b>而且要擺對喔！</p>"}
@@ -3070,7 +3043,7 @@ function doScoreS1(){
 }
 $("#btn-s1-check").addEventListener("click",doScoreS1);
 $("#btn-s1-check2").addEventListener("click",function(){if(s1Scored){goStage(2)}else{doScoreS1()}});
-function resetS1(){S1_TYPES.forEach(function(t,i){s1Sel[i]=[]});s1Cur=null;s1Scored=false;s1Order=shuffle(S1_TYPES.map(function(_,i){return i}));S.s1=null;setBonusPart("s1",0);refreshChips();
+function resetS1(){S1_TYPES.forEach(function(t,i){s1Sel[i]=[]});s1Cur=null;s1Scored=false;s1Order=shuffle(S1_TYPES.map(function(_,i){return i}));S.s1=null;refreshChips();
   $("#result1").classList.remove("on");resetTimerEl($("#timer1"));markTargets();renderS1()}
 $("#btn-s1-retry").addEventListener("click",function(){resetS1();startCountdown("t1",$("#timer1"),doScoreS1);window.scrollTo({top:0,behavior:"smooth"})});
 
@@ -3217,12 +3190,9 @@ function doScoreS2(){
   var score=raw*2;
   S.s2=score;
   renderS2();
-  /* 連對獎勵跟翻牌動畫同一順序（第 1 格到第 8 格）：連對 2 張起每張 +1。 */
-  var cb2=comboBonus($$("#slots2 .slot.filled").map(function(el){return el.classList.contains("ok")}));
-  setBonusPart("s2",cb2); refreshChips();
+  refreshChips();
   $("#score2-num").textContent=score; $("#title2").textContent=title2(score);
   $("#stars2").innerHTML=starStr(score,16);
-  $("#bonus2").textContent=(cb2>0?("連續答對獎勵 +"+cb2+" 分（不計入 100 分總分）"):"");
   var rv=$("#review2");
   var head="<p style='font-weight:800'>位置排對 "+raw+" / 8 張，每張 2 分</p>";
   if(raw===8){rv.innerHTML=head+"<p><b>8 張全部排對！</b></p>"}
@@ -3245,7 +3215,7 @@ function doScoreS2(){
 }
 $("#btn-s2-check").addEventListener("click",doScoreS2);
 $("#btn-s2-check2").addEventListener("click",function(){if(s2Scored){goStage(3)}else{doScoreS2()}});
-function resetS2(){s2Place={};s2Sel=null;s2Scored=false;s2Order=shuffle(S2_DOCS.slice());S.s2=null;setBonusPart("s2",0);refreshChips();
+function resetS2(){s2Place={};s2Sel=null;s2Scored=false;s2Order=shuffle(S2_DOCS.slice());S.s2=null;refreshChips();
   $("#result2").classList.remove("on");resetTimerEl($("#timer2"));renderS2()}
 $("#btn-s2-retry").addEventListener("click",function(){resetS2();startCountdown("t2",$("#timer2"),doScoreS2);window.scrollTo({top:0,behavior:"smooth"})});
 
@@ -3599,13 +3569,9 @@ function doScoreS3(){
   var score=raw; /* 每張判斷對 1 分、答錯 0 分不倒扣，每回合滿分 20 */
   S.s3[s3Round]=score; s3Used[s3Sit]=true;
   renderS3();
-  /* 連對獎勵跟翻牌動畫同一順序（擺進格子的卡）：連對 2 張起每張 +1，
-     畫面跳出的 COMBO 與實際獎勵分一致。 */
-  var cb3=comboBonus($$("#board3 .ccard.placed").map(function(el){return el.classList.contains("ok")}));
-  setBonusPart("s3",cb3); refreshChips();
+  refreshChips();
   $("#score3-num").textContent=score;
   $("#score3-max").textContent=S3_MAX[s3Round];
-  $("#bonus3").textContent=cb3>0?("連續答對獎勵 +"+cb3+" 分（不計入 100 分總分）"):"";
   $("#stars3").innerHTML=starStr(score,S3_MAX[s3Round]);
   var wrong=[]; CLAIMS.forEach(function(c,idx){var p=s3Place[idx]||"X",a=SITS[s3Sit].a[idx];if(p===a)return;
     var why=a==="X"?"這題的情境用不到這一項，不能請求——不用擺，留在牌卡區就好，你卻擺到了「"+ANS_LABEL[p]+"」。":
@@ -3653,7 +3619,6 @@ function buildFinal(){
   var st=starCount(S.s1||0,24)+starCount(S.s2||0,16)+starCount(S.s3[0]||0,S3_MAX[0])+starCount(S.s3[1]||0,S3_MAX[1])+starCount(S.s3[2]||0,S3_MAX[2]);
   var stTitle=st>=13?"權利守護者":st>=9?"高級守護者":st>=5?"守護者":"見習守護者";
   $("#final-stars-line").textContent="總星數 "+st+" / 15 顆星 ‧ 守護者稱號："+stTitle+"（星星門檻：每關 60% 一顆、80% 兩顆、100% 三顆）";
-  $("#final-bonus").textContent=S.bonus>0?("連續答對獎勵分合計 +"+S.bonus+" 分（不計入 100 分總分）"):"";
   spawnConfetti(); sndFanfare();
 }
 $("#btn-share").addEventListener("click",function(){
@@ -3675,7 +3640,6 @@ $("#btn-share").addEventListener("click",function(){
   var st=starCount(S.s1||0,24)+starCount(S.s2||0,16)+starCount(S.s3[0]||0,S3_MAX[0])+starCount(S.s3[1]||0,S3_MAX[1])+starCount(S.s3[2]||0,S3_MAX[2]);
   x.fillStyle="#ffffff"; x.font="900 44px 'Noto Sans TC',sans-serif";
   x.fillText("★ "+st+" / 15 ‧ "+(st>=13?"權利守護者":st>=9?"高級守護者":st>=5?"守護者":"見習守護者"),500,960);
-  if(S.bonus>0){x.font="800 34px 'Noto Sans TC',sans-serif";x.fillStyle="#ffd93c";x.fillText("連續答對獎勵 +"+S.bonus+" 分（不計入總分）",500,1022)}
   x.font="700 30px 'Noto Sans TC',sans-serif"; x.fillStyle="#bfeaf2";
   x.fillText("最佳方案有限公司 ‧ www.bestmethod.com.tw",500,1090);
   x.font="500 26px 'Noto Sans TC',sans-serif"; x.fillText("解說更新日期："+CONFIG_DATE,500,1145);
@@ -3729,7 +3693,6 @@ $("#btn-to-s2").addEventListener("click",function(){goStage(2)});
 $("#btn-to-s3").addEventListener("click",function(){goStage(3)});
 $("#btn-again").addEventListener("click",function(){
   resetS1(); resetS2();
-  S.bonusParts={s1:0,s2:0,s3:[0,0,0]}; S.bonus=0;
   S.s3=[null,null,null]; s3Round=0; s3Sit=null; s3Used={}; s3Place={}; s3Sel=null; s3Scored=false;
   $("#play3").style.display="none"; resetTimerEl($("#timer3")); refreshChips(); renderSitGrid();
   showView("view-s1"); startCountdown("t1",$("#timer1"),doScoreS1);
