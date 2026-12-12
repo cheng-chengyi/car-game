@@ -2344,7 +2344,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     <button class="modebtn on" id="mode-challenge">挑戰模式<small><span class="nb">2 分鐘倒數 ‧</span><span class="nb">時間到自動結算</span></small></button>
     <button class="modebtn" id="mode-practice">練習模式<small><span class="nb">不計時 ‧</span><span class="nb">慢慢想、慢慢擺</span></small></button>
   </div>
-  <p style="text-align:center;color:var(--ink-soft);font-size:17px;margin:10px 0 0"><span class="nb">免註冊、免登入。</span><span class="nb">解說更新：2026-12-12</span></p>
+  <p style="text-align:center;color:var(--ink-soft);font-size:17px;margin:10px 0 0"><span class="nb">免註冊、免登入。</span></p>
 
   <!-- 累計使用人數（真計數）：首頁載入時向計數服務讀取，每台裝置只算一人；
        讀取完成前與失敗時顯示「—」，不顯示假數字。 -->
@@ -2797,7 +2797,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.28</div>
+  <div class="app-version" id="appVersion">v1.29</div>
 </section>
 
 </div>
@@ -3402,7 +3402,7 @@ function doScoreS1(){
   else{
     var h="<p><b>翻開背面對答——選錯的牌卡，解說牌卡在這裡：</b></p>";
     wrongT.forEach(function(t){
-      h+="<div style='border:2px solid #e07b1f;background:rgba(255,255,255,.55);border-radius:12px;padding:10px 14px;margin-top:8px'><b>✕ "+t.name+"</b><br />正確格子：<b>"+t.zones.map(function(z){return ZONES[z]}).join("、")+"</b><br />"+t.explain.replace(/\n/g,"<br />")+"<br /><span style='font-size:17px;opacity:.7'>解說更新日期："+CONFIG_DATE+"</span></div>";
+      h+="<div style='border:2px solid #e07b1f;background:rgba(255,255,255,.55);border-radius:12px;padding:10px 14px;margin-top:8px'><b>✕ "+t.name+"</b><br />正確格子：<b>"+t.zones.map(function(z){return ZONES[z]}).join("、")+"</b><br />"+t.explain.replace(/\n/g,"<br />")+"</div>";
     });
     rv.innerHTML=h;
   }
@@ -3415,7 +3415,7 @@ function doScoreS1(){
   },function(el){
     var i=+el.getAttribute("data-s1idx"), t=S1_TYPES[i];
     if(!t||sameSet(s1Sel[i],t.zones))return null;
-    return "<p><b>✕ "+t.name+"</b></p><p>正確格子：<b>"+t.zones.map(function(z){return ZONES[z]}).join("、")+"</b></p><p>"+t.explain.replace(/\n/g,"<br />")+"</p><p style='font-size:17px;opacity:.7'>解說更新日期："+CONFIG_DATE+"</p>";
+    return "<p><b>✕ "+t.name+"</b></p><p>正確格子：<b>"+t.zones.map(function(z){return ZONES[z]}).join("、")+"</b></p><p>"+t.explain.replace(/\n/g,"<br />")+"</p>";
   });
 }
 $("#btn-s1-check").addEventListener("click",doScoreS1);
@@ -3577,7 +3577,7 @@ function doScoreS2(){
   else{
     var h="<p><b>翻開背面對答——正確的處理程序是：</b></p><ul>";
     for(var j=0;j<8;j++){h+="<li>第 "+(j+1)+" 位：<b>"+S2_ACCEPT[j].join(" 或 ")+"</b>"+(S2_ACCEPT[j].indexOf(s2Place[j])>=0?" ✓ 你答對了":"（你放的是「"+(s2Place[j]||"空")+"」）")+"</li>"}
-    rv.innerHTML=head+h+"</ul><p style='font-size:17px;opacity:.7'>解說更新日期："+CONFIG_DATE+"</p>";
+    rv.innerHTML=head+h+"</ul>";
   }
   $("#btn-s2-check").disabled=true; $("#btn-s2-check").textContent="已對答";
   var els2=$$("#slots2 .slot.filled");
@@ -3588,7 +3588,7 @@ function doScoreS2(){
   },function(el){
     var i=+el.getAttribute("data-slot");
     if(S2_ACCEPT[i].indexOf(s2Place[i])>=0)return null;
-    return "<p><b>✕ 第 "+(i+1)+" 格</b></p><p>正確應該是：<b>"+S2_ACCEPT[i].join(" 或 ")+"</b>（你放的是「"+(s2Place[i]||"空")+"」）</p><p>只有「現場照片」「現場圖」可互換，其他順序固定。</p><p style='font-size:17px;opacity:.7'>解說更新日期："+CONFIG_DATE+"</p>";
+    return "<p><b>✕ 第 "+(i+1)+" 格</b></p><p>正確應該是：<b>"+S2_ACCEPT[i].join(" 或 ")+"</b>（你放的是「"+(s2Place[i]||"空")+"」）</p><p>只有「現場照片」「現場圖」可互換，其他順序固定。</p>";
   });
 }
 $("#btn-s2-check").addEventListener("click",doScoreS2);
@@ -3985,7 +3985,7 @@ function doScoreS3(){
     CLAIMS.forEach(function(c,ci){if(c.n===nm)idx=ci});
     if(idx<0||s3Place[idx]===SITS[s3Sit].a[idx])return null;
     var a=SITS[s3Sit].a[idx];
-    return "<p><b>✕ "+nm+"</b></p><p>正確擺法：<b>"+ANS_LABEL[a]+"</b></p><p>"+CLAIMS[idx].d+"——"+(a==="X"?"這題不能請求，不用擺。":a==="O"?"人身項目，擺「車外的人」。":"財物項目，擺「別人的車」。")+"</p><p style='font-size:17px;opacity:.7'>解說更新日期："+CONFIG_DATE+"</p>";
+    return "<p><b>✕ "+nm+"</b></p><p>正確擺法：<b>"+ANS_LABEL[a]+"</b></p><p>"+CLAIMS[idx].d+"——"+(a==="X"?"這題不能請求，不用擺。":a==="O"?"人身項目，擺「車外的人」。":"財物項目，擺「別人的車」。")+"</p>";
   });
 }
 $("#btn-s3-check").addEventListener("click",doScoreS3);
@@ -4039,7 +4039,6 @@ $("#btn-share").addEventListener("click",function(){
   x.fillText("★ "+st+" / 15 ‧ "+(st>=13?"權利守護者":st>=9?"高級守護者":st>=5?"守護者":"見習守護者"),500,960);
   x.font="700 30px 'Noto Sans TC',sans-serif"; x.fillStyle="#bfeaf2";
   x.fillText("最佳方案有限公司 ‧ www.bestmethod.com.tw",500,1090);
-  x.font="500 26px 'Noto Sans TC',sans-serif"; x.fillText("解說更新日期："+CONFIG_DATE,500,1145);
   var url=cv.toDataURL("image/png");
   $("#share-img").src=url; $("#share-dl").href=url; $("#sharebox").classList.add("on"); sndFanfare();
   setTimeout(function(){$("#sharebox").scrollIntoView({behavior:"smooth",block:"center"})},80);
