@@ -2589,7 +2589,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   <h2 id="feedback-title">意見回饋</h2>
   <p><span class="nb">玩的時候有問題、看不懂，</span><span class="nb">或想到更好的玩法，</span><span class="nb">都寫給我們。</span><span class="nb">也可以附上截圖，</span><span class="nb">最多三張。</span></p>
   <button class="tbtn primary feedback-open" id="btn-feedback-open" type="button" aria-expanded="false" aria-controls="feedback-form">意見回饋</button>
-  <form class="feedback-form" id="feedback-form" hidden>
+  <form class="feedback-form" id="feedback-form" novalidate hidden>
     <label class="fb-label" for="fb-text">意見內容（最多 2,000 字）</label>
     <textarea class="fb-text" id="fb-text" rows="5" maxlength="2000" placeholder="例：第三關有一張卡我看不懂……"></textarea>
     <p class="fb-hint fb-textcount" id="fb-text-count">0 / 2,000 字</p>
@@ -2601,8 +2601,8 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     <input type="file" id="fb-files" accept="image/*" multiple hidden aria-labelledby="fb-attach-label" />
     <p class="fb-hint"><span class="nb">截圖會自動縮小再送出，</span><span class="nb">不用自己處理。</span><span class="nb">選好後會顯示縮圖，</span><span class="nb">不想附的可以刪除。</span></p>
     <div class="fb-thumbs" id="fb-thumbs"></div>
-    <label class="fb-label" for="fb-contact">聯絡方式（自願填寫，最多 100 字）</label>
-    <input class="fb-text fb-input" id="fb-contact" type="text" maxlength="100" autocomplete="email" placeholder="例：Email 或電話，想收到回覆再填" />
+    <label class="fb-label" for="fb-contact">聯絡 Email（自願，方便回覆你）</label>
+    <input class="fb-text fb-input" id="fb-contact" type="email" inputmode="email" maxlength="100" autocomplete="email" placeholder="例：name@example.com，不填也可以送出" />
     <p class="fb-hint"><span class="nb">填好按送出就好，</span><span class="nb">我們會收到。</span></p>
     <p class="fb-status" id="fb-status" aria-live="polite"></p>
     <div class="fb-actions">
@@ -2610,7 +2610,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.17</div>
+  <div class="app-version" id="appVersion">v1.18</div>
 </section>
 
 </div>
@@ -4405,7 +4405,8 @@ window.setUsageCount=function(n){
 "use strict";
 /* 意見回饋（遊戲最下方，入口保留）：文字 1～2,000 字＋最多三張截圖
    （選圖後顯示縮圖、可刪除；送出前自動縮小：寬度 ≤1280px、
-   JPEG 品質 0.8、每張解碼後 ≤1MB）＋自願聯絡方式（最多 100 字）。
+   JPEG 品質 0.8、每張解碼後 ≤1MB）＋自願聯絡 Email（最多 100 字，
+   不收電話；填了要符合 Email 格式，不填也可送出）。
    按「送出意見」POST JSON 到鄭正一的伺服器 /game/feedback，
    附 deviceId 與送出時所在關卡。成功顯示「已收到，謝謝」；
    伺服器回傳 error 就把 error 文字直接顯示給使用者。 */
@@ -4557,7 +4558,11 @@ window.setUsageCount=function(n){
     }
     var contact=contactEl?contactEl.value.trim():"";
     if(contact.length>100){
-      setStatus("聯絡方式最多 100 字，請刪減後再送出。","err");
+      setStatus("聯絡 Email 最多 100 字，請改正確，或清空再送出。不填也可以送出。","err");
+      contactEl.focus(); return;
+    }
+    if(contact&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)){
+      setStatus("這不是 Email 格式，請改正確，或清空再送出。不填也可以送出。","err");
       contactEl.focus(); return;
     }
     var payload={
