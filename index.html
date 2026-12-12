@@ -1896,6 +1896,9 @@ details.fold>summary:after{font-size:19px}
 .fb-del{width:100%;margin-top:6px;font-size:17px;font-weight:900;padding:9px 10px;min-height:48px}
 .fb-status{font-size:17px;font-weight:800;line-height:1.7;margin:14px 0 0}
 .fb-status:empty{margin-top:0}
+.fb-status.ok{color:#137a3a}
+.fb-status.err{color:#c81e1e}
+@media (prefers-color-scheme: dark){.fb-status.ok{color:#7be495}.fb-status.err{color:#ffb3b3}}
 .fb-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 .fb-actions .tbtn{font-size:18px;font-weight:900;padding:13px 26px;min-height:56px}
 .fb-send{flex:1 1 220px}
@@ -2583,14 +2586,14 @@ button{max-width:100%;white-space:normal;line-height:1.4;text-align:center;min-w
     <input type="file" id="fb-files" accept="image/*" multiple hidden aria-labelledby="fb-attach-label" />
     <p class="fb-hint">截圖會自動縮小再寄出，不用自己處理。選好後會顯示縮圖，不想附的可以刪除。</p>
     <div class="fb-thumbs" id="fb-thumbs"></div>
-    <p class="fb-hint">送出時會開啟你的郵件 App（或分享選單，請選郵件 App），收件人請填 <b>bms.letter@gmail.com</b>，確認內容後再寄出。</p>
+    <p class="fb-hint">填好按送出就好，我們會收到。</p>
     <p class="fb-status" id="fb-status" aria-live="polite"></p>
     <div class="fb-actions">
       <button class="tbtn primary fb-send" id="btn-fb-send" type="submit">送出意見</button>
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.04</div>
+  <div class="app-version" id="appVersion">v1.05</div>
 </section>
 
 </div>
@@ -4279,12 +4282,12 @@ window.setUsageCount=function(n){
 <script>
 "use strict";
 /* 意見回饋（遊戲最下方）：文字＋最多三張截圖（選圖後顯示縮圖、
-   可刪除、自動縮小到長邊 1280px 的 JPEG）。送出優先用 Web Share
-   API 帶附件，讓玩家用郵件 App 寄出；不支援帶附件分享時改用
-   mailto:bms.letter@gmail.com，並提示截圖在郵件裡手動附加。
-   截圖在選圖當下就縮小好，送出時直接分享，保留使用者手勢。 */
+   可刪除、自動縮小到長邊 1280px 的 JPEG）。按「送出意見」直接
+   POST 到 FormSubmit，寄到 bms.letter@gmail.com，不開郵件 App、
+   不跳分享選單，玩家不用自己填收件人。 */
 (function(){
-  var MAX=3, MAX_EDGE=1280, TO="bms.letter@gmail.com";
+  var MAX=3, MAX_EDGE=1280;
+  var ENDPOINT="https://formsubmit.co/ajax/bms.letter@gmail.com";
   var openBtn=document.getElementById("btn-feedback-open");
   var form=document.getElementById("feedback-form");
   if(!openBtn||!form)return;
@@ -4295,8 +4298,13 @@ window.setUsageCount=function(n){
   var countEl=document.getElementById("fb-count");
   var statusEl=document.getElementById("fb-status");
   var closeBtn=document.getElementById("btn-fb-close");
+  var sendBtn=document.getElementById("btn-fb-send");
+  var sending=false;
   var images=[]; /* {file:File, url:縮圖 object URL} */
-  function setStatus(msg){statusEl.textContent=msg||""}
+  function setStatus(msg,kind){
+    statusEl.textContent=msg||"";
+    statusEl.className="fb-status"+(kind?" "+kind:"");
+  }
   function fmtSize(n){
     if(n>=1024*1024)return (n/1024/1024).toFixed(1)+" MB";
     return Math.max(1,Math.round(n/1024))+" KB";
@@ -4397,52 +4405,43 @@ window.setUsageCount=function(n){
       setStatus("截圖處理失敗，請再選一次。");
     });
   });
-  function mailtoFallback(subject,text){
-    var body=text||"（沒有填文字，意見在截圖裡）";
-    if(images.length)
-      body+="\n\n（我有 "+images.length+" 張截圖，請在這封郵件裡手動附加截圖再寄出。）";
-    setStatus(images.length
-      ?"已開啟郵件 App：截圖請在郵件裡手動附加，確認後再寄出。"
-      :"已開啟郵件 App，確認內容後再寄出。");
-    var a=document.createElement("a");
-    a.href="mailto:"+TO+"?subject="+encodeURIComponent(subject)+
-      "&body="+encodeURIComponent(body);
-    document.body.appendChild(a); a.click(); a.remove();
-  }
   form.addEventListener("submit",function(e){
     e.preventDefault();
+    if(sending)return;
     var text=textEl.value.trim();
     if(!text&&!images.length){
-      setStatus("請先寫一點意見，或附上一張截圖，再送出。");
+      setStatus("請先寫一點意見，或附上一張截圖，再送出。","err");
       textEl.focus(); return;
     }
-    var subject="你的權利・我來守護 意見回饋";
-    var files=images.map(function(im){return im.file});
-    if(navigator.share){
-      var canFiles=false;
-      if(files.length&&navigator.canShare){
-        try{canFiles=!!navigator.canShare({files:files})}catch(err){canFiles=false}
-      }
-      if(!files.length||canFiles){
-        var body="收件人："+TO+"\n\n意見內容：\n"+(text||"（沒有填文字，意見在截圖裡）")+
-          (files.length?"\n\n附上截圖 "+files.length+" 張。":"");
-        var shareData={title:subject,text:body};
-        if(canFiles)shareData.files=files;
-        setStatus(files.length
-          ?"請在分享選單選郵件 App，收件人填 "+TO+"，截圖已經附上了。"
-          :"請在分享選單選郵件 App，收件人填 "+TO+"。");
-        navigator.share(shareData).then(function(){
-          setStatus("謝謝你的意見！如果郵件還沒寄出，請在郵件 App 裡確認收件人是 "+TO+" 再寄出。");
-        }).catch(function(err){
-          if(err&&err.name==="AbortError"){
-            setStatus("已取消送出，你的意見還在這裡，可以修改後再送。"); return;
-          }
-          mailtoFallback(subject,text);
-        });
-        return;
-      }
-    }
-    mailtoFallback(subject,text);
+    var data=new FormData();
+    data.append("message",text||"（沒有填文字，意見在截圖裡）");
+    data.append("_subject","你的權利・我來守護 意見回饋");
+    data.append("_template","table");
+    images.forEach(function(im){data.append("attachment",im.file)});
+    sending=true;
+    sendBtn.disabled=true;
+    sendBtn.textContent="送出中…";
+    setStatus("送出中…");
+    fetch(ENDPOINT,{
+      method:"POST",
+      body:data,
+      headers:{"Accept":"application/json"}
+    }).then(function(res){
+      return res.json().catch(function(){return null}).then(function(json){
+        var ok=res.ok&&(!json||json.success===true||json.success==="true");
+        if(!ok)throw new Error("send failed");
+      });
+    }).then(function(){
+      images.forEach(function(im){URL.revokeObjectURL(im.url)});
+      images=[]; textEl.value=""; renderThumbs();
+      setStatus("已送出，謝謝你的意見！","ok");
+    }).catch(function(){
+      setStatus("送出失敗，請稍後再試一次。你的意見還在這裡，沒有不見。","err");
+    }).then(function(){
+      sending=false;
+      sendBtn.disabled=false;
+      sendBtn.textContent="送出意見";
+    });
   });
   renderThumbs();
 })();
