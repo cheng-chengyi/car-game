@@ -43,6 +43,23 @@ button{font-family:inherit;cursor:pointer;min-height:44px}
 img{max-width:100%;display:block}
 .wrap{max-width:980px;margin:0 auto;padding:0 16px 48px}
 
+/* 新版本提示列（v1.25）：偵測到新版時固定在畫面最上方，按一下才更新重載，
+   不自動重載打斷遊戲。顯示時整個畫面往下推、HUD 黏在提示列下方，不遮住按鈕。 */
+#update-bar{position:fixed;top:0;left:0;right:0;z-index:240;width:100%;border:none;
+  border-bottom:3px solid #26264f;background:#ffd93c;color:#26264f;
+  font-size:19px;font-weight:900;letter-spacing:.02em;text-align:center;
+  padding:calc(env(safe-area-inset-top,0px) + 13px) 16px 13px;min-height:54px;
+  box-shadow:0 6px 18px rgba(8,63,82,.25)}
+#update-bar[hidden]{display:none}
+#update-bar:active{background:#f5c81e}
+#update-bar:focus-visible{outline:3px solid var(--teal-deep);outline-offset:-3px}
+body.has-update{padding-top:var(--update-h,54px)}
+body.has-update .hud{top:var(--update-h,54px)}
+@media (prefers-reduced-motion: no-preference){
+  #update-bar:not([hidden]){animation:updateSlide .35s ease}
+  @keyframes updateSlide{from{transform:translateY(-100%)}to{transform:none}}
+}
+
 /* HUD */
 .hud{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--card) 92%,transparent);border-bottom:1px solid var(--line)}
 .hud-in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -2190,6 +2207,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
 </style>
 </head>
 <body>
+<button type="button" id="update-bar" hidden>↻ 有新版本，點我更新</button>
 <div class="hud" id="hud"><div class="hud-in">
   <span class="hud-title">你的權利 ‧ 我來守護</span>
   <span class="hud-mini" id="hud-mini"><span class="mini-total">總分 0/100</span></span>
@@ -2779,7 +2797,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.24</div>
+  <div class="app-version" id="appVersion">v1.25</div>
 </section>
 
 </div>
@@ -2862,7 +2880,7 @@ function maybeSendGameFinish(){
 }
 /* Keep the sticky stage-1 board tucked exactly under the HUD:
    measure the real HUD height so the board never slides beneath it. */
-function syncHudH(){var h=document.querySelector(".hud");if(h)document.documentElement.style.setProperty("--hud-h",h.offsetHeight+"px")}
+function syncHudH(){var h=document.querySelector(".hud");var u=document.getElementById("update-bar");var uh=(u&&!u.hidden)?u.offsetHeight:0;document.documentElement.style.setProperty("--update-h",uh+"px");if(h)document.documentElement.style.setProperty("--hud-h",(h.offsetHeight+uh)+"px")}
 window.addEventListener("resize",syncHudH);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",syncHudH);else syncHudH();
 /* Collapsible top bar: while playing it starts COLLAPSED to save room
@@ -4784,22 +4802,96 @@ window.setUsageCount=function(n){
     setStatus('安裝完成！點主畫面圖示就能玩。');
   });
 
+  /* ---------- 新版本提示列（v1.25，比照車禍賠償計算系統 APP） ----------
+     偵測到新版只在畫面最上方顯示「有新版本，點我更新」提示列，
+     不自動重載、不打斷遊戲中玩家；使用者按一下才啟用新版並重新載入。
+     偵測方式：service worker 的 updatefound／waiting／controllerchange；
+     SW 不支援或註冊失敗時，改用版本檢查（抓 index.html 比對版號）備援。 */
+  var updateBar=document.getElementById('update-bar');
+  var waitingWorker=null; /* 已安裝好、等使用者按更新的新版 SW */
+  var updateShown=false;
+  var updateClicked=false;
+  var reloadingForUpdate=false;
+  function reloadForUpdate(){
+    if(reloadingForUpdate) return;
+    reloadingForUpdate=true;
+    if(navigator.serviceWorker&&navigator.serviceWorker.controller){
+      window.location.reload(); /* SW 導航走網路優先＋no-cache，載到最新版 */
+    }else{
+      /* 沒有 SW 控制時加時間參數避開 HTTP 快取，確保載到新版 */
+      var u=new URL(window.location.href);
+      u.searchParams.set('_u',String(Date.now()));
+      window.location.replace(u.href);
+    }
+  }
+  function showUpdateBar(worker){
+    if(worker) waitingWorker=worker;
+    if(updateShown||!updateBar) return;
+    updateShown=true;
+    updateBar.hidden=false;
+    document.body.classList.add('has-update');
+    if(typeof window.syncHudH==='function') window.syncHudH();
+  }
+  if(updateBar){
+    updateBar.addEventListener('click',function(){
+      if(updateClicked) return;
+      updateClicked=true;
+      updateBar.textContent='更新中…';
+      updateBar.disabled=true;
+      if(waitingWorker){
+        try{ waitingWorker.postMessage({type:'SKIP_WAITING'}); }catch(e){}
+        /* 新版接管（controllerchange）就重載；沒等到也逾時重載，不卡住 */
+        setTimeout(reloadForUpdate,1200);
+      }else{
+        reloadForUpdate();
+      }
+    });
+  }
+  /* 測試方式：在網址加上 ?test-update=1 就會顯示提示列（按下去即重新載入） */
+  if(/[?&]test-update=1(?:&|$)/.test(window.location.search)){
+    if(document.readyState==='complete') showUpdateBar(null);
+    else window.addEventListener('load',function(){ showUpdateBar(null); });
+  }
+  /* 版本檢查備援：抓最新 index.html 比對版號，不同就顯示提示列 */
+  var lastVersionCheck=0;
+  function checkVersionFallback(){
+    var now=Date.now();
+    if(now-lastVersionCheck<60000) return;
+    lastVersionCheck=now;
+    var curEl=document.getElementById('appVersion');
+    var cur=curEl?curEl.textContent.trim():'';
+    if(!/^v\d+\.\d+$/.test(cur)) return;
+    fetch('index.html',{cache:'no-store'}).then(function(res){
+      return res.ok?res.text():'';
+    }).then(function(html){
+      var m=html.match(/id="appVersion">\s*(v\d+\.\d+)\s*</);
+      if(m&&m[1]!==cur) showUpdateBar(null);
+    }).catch(function(){});
+  }
+  function startVersionCheckFallback(){
+    if(window.self!==window.top) return; /* 嵌入預覽時不檢查，更新由外層處理 */
+    checkVersionFallback();
+    document.addEventListener('visibilitychange',function(){
+      if(document.visibilityState==='visible') checkVersionFallback();
+    });
+  }
+
   /* Service worker：先試整站範圍，失敗退回 assets/ 預設範圍。
-     自動更新：註冊時 updateViaCache:'none'，檢查新版不走 HTTP 快取；
-     載入時與回到前景時主動 registration.update()；新版接管
-     （controllerchange）就自動重新載入一次，旗標擋住無限重載。
-     推新版後 iPad／iPhone 打開即變新版，不用手動清快取。 */
+     檢查新版：註冊時 updateViaCache:'none'，檢查不走 HTTP 快取；
+     載入時、回到前景時與每 30 分鐘主動 registration.update()。
+     新版 SW 安裝好先等待（sw.js 不自動 skipWaiting），顯示提示列，
+     使用者按了才送 SKIP_WAITING 啟用新版並重新載入。 */
   if(!('serviceWorker' in navigator)||!window.isSecureContext){
     if(!standalone) setStatus('此開啟方式不支援離線；安裝請用 Safari／Chrome 開啟。');
+    startVersionCheckFallback();
     return;
   }
   var swReg=null;
   var hadController=!!navigator.serviceWorker.controller;
-  var reloadingForUpdate=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
-    if(!hadController||reloadingForUpdate) return;
-    reloadingForUpdate=true;
-    window.location.reload();
+    if(updateClicked){ reloadForUpdate(); return; }
+    /* 不是自己按的（例如別的分頁按了更新）：只顯示提示列，不強制重載 */
+    if(hadController) showUpdateBar(null);
   });
   function checkForUpdate(){
     if(swReg) swReg.update().catch(function(){});
@@ -4807,8 +4899,22 @@ window.setUsageCount=function(n){
   document.addEventListener('visibilitychange',function(){
     if(document.visibilityState==='visible') checkForUpdate();
   });
+  setInterval(checkForUpdate,30*60*1000); /* 長時間開著玩也定期檢查新版 */
+  function watchForUpdate(reg){
+    /* 上次開啟時新版已下載好在等待：直接顯示提示列 */
+    if(reg.waiting&&reg.active) showUpdateBar(reg.waiting);
+    reg.addEventListener('updatefound',function(){
+      var nw=reg.installing;
+      if(!nw) return;
+      nw.addEventListener('statechange',function(){
+        /* installed 且已有舊版在運作＝新版就緒；首次安裝不跳提示 */
+        if(nw.state==='installed'&&reg.active) showUpdateBar(nw);
+      });
+    });
+  }
   function reportScope(reg){
     swReg=reg;
+    watchForUpdate(reg);
     checkForUpdate();
     var pageDir=new URL('./',document.baseURI).href;
     if(reg&&reg.scope===pageDir){
@@ -4825,6 +4931,7 @@ window.setUsageCount=function(n){
           .then(reportScope)
           .catch(function(){
             if(!standalone) setStatus('此開啟方式不支援離線；安裝請用 Safari／Chrome 開啟。');
+            startVersionCheckFallback();
           });
       });
   });
