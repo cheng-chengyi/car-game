@@ -2610,7 +2610,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.16</div>
+  <div class="app-version" id="appVersion">v1.17</div>
 </section>
 
 </div>
@@ -2635,8 +2635,8 @@ function fmt(s){var m=Math.floor(s/60),ss=s%60;return (m<10?"0":"")+m+":"+(ss<10
    news／app／fb／line，沒有就送空字串，其他事件不帶）；
    每關結算送 stage（第一關滿分 24、
    第二關 16、第三關三回合合計滿分 60，重玩結算也送）；
-   進入第四關賠償試算送 stage=4、score=0、total=0，
-   只記有走到第四關（不計分、不列入平均）；
+   第四關賠償試算不計分，伺服器要求 total>0，
+   stage=4 事件先不送，等規格更新後再接；
    第三關結算、看到計分卡送 finish，跳關未完成不送。
    全部 POST JSON，fetch keepalive，失敗一律忽略，絕不影響遊戲。 */
 var GAME_SERVER="https://car-calc-auth.bms-cheng.workers.dev";
@@ -2664,7 +2664,7 @@ window.gameCurrentStage=function(){
 var _gameFinishSent=false;
 function sendGameEvent(type,stage,score,total){
   try{
-    if(type==="stage"&&stage!==4)_gameFinishSent=false; /* 重玩結算後，再破關要再送 finish；第四關不計分，不重置 */
+    if(type==="stage")_gameFinishSent=false; /* 重玩結算後，再破關要再送 finish */
     var payload={type:type,deviceId:gameDeviceId,ts:Date.now()};
     if(type==="start"){
       const src = new URLSearchParams(location.search).get('src') || '';
@@ -4209,7 +4209,7 @@ function calcS4(){
 $("#s4-ratio").addEventListener("input",calcS4);
 $("#s4-comp").addEventListener("input",calcS4);
 $$("#s4-body .preset").forEach(function(b){b.addEventListener("click",function(){$("#s4-ratio").value=b.getAttribute("data-r");calcS4();sndSnap()})});
-$("#btn-to-s4").addEventListener("click",function(){sendGameEvent("stage",4,0,0);renderS4Sits();showView("view-s4")});
+$("#btn-to-s4").addEventListener("click",function(){renderS4Sits();showView("view-s4")});
 $("#btn-s4-back").addEventListener("click",function(){showView("view-final")});
 $("#btn-s4-change").addEventListener("click",function(){s4Sit=null;$("#s4-body").style.display="none";renderS4Sits();window.scrollTo({top:0,behavior:"smooth"})});
 
