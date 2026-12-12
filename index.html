@@ -2827,6 +2827,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <h3><span class="stepno">3</span>扣除強制險給付（合併計算）</h3>
       <p style="margin:0 0 6px;color:var(--ink-soft);font-size:17px;line-height:1.7"><span class="nb">人身項目＋財物項目合併扣一次；</span><span class="nb">最終金額小於 0 元，以 0 元計。</span></p>
       <div class="calcrow"><span class="aname">強制險給付（示範數字）</span><span class="amtfield"><input type="text" id="s4-comp" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="強制險給付金額（元）" /><span class="yuan">元</span></span></div>
+      <p id="s4-comp-note" style="display:none;margin:6px 0;color:var(--ink-soft);font-size:17px;line-height:1.7"><span class="nb">屋損、愛犬死亡是財物損失，</span><span class="nb">強制險不給付財物，</span><span class="nb">所以強制險給付 <b>0 元</b>。</span></p>
       <div class="eqline" id="s4-eq3">最終對方應付金額 = 0 元</div>
       <p id="s4-covered" style="display:none;font-weight:800;color:var(--green-deep);line-height:1.8"></p>
     </div>
@@ -2880,7 +2881,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.60</div>
+  <div class="app-version" id="appVersion">v1.61</div>
 </section>
 
 </div>
@@ -4820,7 +4821,10 @@ function pickS4(i){
     rows.appendChild(row);
   });
   $$("#s4-rows input").forEach(bindAmtInput);
-  $("#s4-comp").value=money(100000); $("#s4-ratio").value=100;
+  /* 情境題 7（i=6）只有屋損、愛犬死亡的財物損失，沒有人身傷害，
+     強制險給付為 0（v1.61 修正：原預填 100,000 錯誤）；其他情境題
+     預填示範數字 100,000。 */
+  $("#s4-comp").value=money(i===6?0:100000); $("#s4-ratio").value=100;
   calcS4();
   setTimeout(function(){$("#s4-body").scrollIntoView({behavior:"smooth",block:"start"})},60);
 }
@@ -4860,12 +4864,16 @@ function calcS4(){
   $("#s4-total").textContent=money(total)+" 元";
   $("#s4-eq2").innerHTML="請求權總額 "+money(total)+" 元 × 對方應負責任比例 "+ratio+"% = <b>"+money(afterRatio)+" 元</b>（人身項目 "+money(subO)+" 元 ＋ 財物項目 "+money(subC)+" 元先合併成請求權總額，再一起乘對方應負責任比例）";
   $("#s4-eq3").innerHTML="最終對方應付金額 = "+money(afterRatio)+" 元 － 強制險給付 "+money(comp)+" 元 = <span class='finalamt'>"+money(final)+" 元</span>"+(finalRaw<0?"（算出來是負數，最終金額以 0 元計）":"");
+  var compNote=$("#s4-comp-note");
+  if(compNote)compNote.style.display=s4Sit===6?"block":"none";
   var cov=$("#s4-covered");
   if(finalRaw<0){cov.style.display="block";cov.textContent="強制險給付已經超過「請求權總額 × 對方應負責任比例」——合併計算扣完是負數，最終金額以 0 元計，不會倒扣。"}
   else if(finalRaw===0&&comp>0){cov.style.display="block";cov.textContent="強制險給付剛好賠完按比例計算的總額，最終金額以 0 元計。"}
   else cov.style.display="none";
   $("#s4-cover").innerHTML=
-    "<p style='line-height:1.85;margin:6px 0'><b>強制險給付 "+money(comp)+" 元</b>：已經從「請求權總額 × 對方應負責任比例」的金額中一次扣除（合併計算），不再分人身項目、財物項目分開扣。</p>"+
+    (s4Sit===6
+      ?"<p style='line-height:1.85;margin:6px 0'><b>強制險給付 "+money(comp)+" 元</b>：屋損、愛犬死亡是財物損失，強制險不給付財物，所以這一題強制險給付 0 元，沒有金額可以扣除。</p>"
+      :"<p style='line-height:1.85;margin:6px 0'><b>強制險給付 "+money(comp)+" 元</b>：已經從「請求權總額 × 對方應負責任比例」的金額中一次扣除（合併計算），不再分人身項目、財物項目分開扣。</p>")+
     "<p style='line-height:1.85;margin:6px 0'>最後的 <b>"+money(final)+" 元</b>，就是要由第三人責任險、超額責任險在保額內負擔的金額；如果沒有投保、或超過保額，超過的部分就要由肇事者自己負擔。</p>"+
     "<p style='line-height:1.85;margin:6px 0;font-size:17px;opacity:.75'>示範數字更新日期："+CONFIG_DATE+"（金額都是示範數字）</p>";
 }
@@ -5154,7 +5162,7 @@ window.setUsageCount=function(n){
      assets/version.txt（Muse 預覽只供 index.html 與 assets/）。
      cb(v)：抓到版號字串；都抓不到 cb('')。 */
   function fetchVersionFile(cb){
-    var paths=['version.txt','data:text/plain;base64,djEuNTkK'];
+    var paths=['version.txt','data:text/plain;base64,djEuNjEK'];
     var i=0;
     (function next(){
       if(i>=paths.length){ cb(''); return; }
