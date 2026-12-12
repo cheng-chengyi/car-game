@@ -2495,7 +2495,7 @@ details.fold>summary:after{font-size:19px}
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.00</div>
+  <div class="app-version" id="appVersion">v1.01</div>
 </section>
 
 </div>
@@ -4135,12 +4135,32 @@ window.setUsageCount=function(n){
     setStatus('安裝完成！點主畫面圖示就能玩。');
   });
 
-  /* Service worker：先試整站範圍，失敗退回 assets/ 預設範圍 */
+  /* Service worker：先試整站範圍，失敗退回 assets/ 預設範圍。
+     自動更新：註冊時 updateViaCache:'none'，檢查新版不走 HTTP 快取；
+     載入時與回到前景時主動 registration.update()；新版接管
+     （controllerchange）就自動重新載入一次，旗標擋住無限重載。
+     推新版後 iPad／iPhone 打開即變新版，不用手動清快取。 */
   if(!('serviceWorker' in navigator)||!window.isSecureContext){
     if(!standalone) setStatus('此開啟方式不支援離線；安裝請用 Safari／Chrome 開啟。');
     return;
   }
+  var swReg=null;
+  var hadController=!!navigator.serviceWorker.controller;
+  var reloadingForUpdate=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!hadController||reloadingForUpdate) return;
+    reloadingForUpdate=true;
+    window.location.reload();
+  });
+  function checkForUpdate(){
+    if(swReg) swReg.update().catch(function(){});
+  }
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible') checkForUpdate();
+  });
   function reportScope(reg){
+    swReg=reg;
+    checkForUpdate();
     var pageDir=new URL('./',document.baseURI).href;
     if(reg&&reg.scope===pageDir){
       setStatus('離線快取已啟用，沒網路也能玩。');
@@ -4149,10 +4169,10 @@ window.setUsageCount=function(n){
     }
   }
   window.addEventListener('load',function(){
-    navigator.serviceWorker.register('data:application/javascript;base64,Lyog5L2g55qE5qyK5YipIOKApyDmiJHkvoblrojorbcg4oCUIHNlcnZpY2Ugd29ya2Vy77yI6Zui57ea5b+r5Y+W77yJCiAgIOazqOaEj++8mumAmeWAi+aqlOahiOaUvuWcqCBhc3NldHMvIOW6leS4i+OAgueAj+imveWZqOimj+WumiBzZXJ2aWNlIHdvcmtlciDnmoTmjqfliLbnr4TlnI0KICAg5pyA5aSa5Y+q6IO95Yiw5a6D5omA5Zyo6LOH5paZ5aS+77yIYXNzZXRzL++8ie+8jOmZpOmdnuS8uuacjeWZqOmAgSBTZXJ2aWNlLVdvcmtlci1BbGxvd2VkCiAgIOaomemgreaUvuWvrOOAgumggemdouiou+WGiuaZguacg+WFiOWYl+ippiBzY29wZSAnLi8n77yI5pW056uZ77yJ77yM5aSx5pWX5omN6YCA5Zue6aCQ6Kit56+E5ZyN44CCCiAgIOiLpeaXpeW+jOaKiumBiuaIsuaQrOWIsOS4gOiIrOe2suermeS4u+apn++8jOaKiumAmeWAi+aqlOahiOenu+WIsCBpbmRleC5odG1sIOWQjOS4gOWxpOWNs+WPr+aVtOermemboue3muOAggogICDmlLnniYjmmYLoq4vmioogQ0FDSEUg54mI5pys6JmfICsx77yM6IiK5b+r5Y+W5pyD5Zyo5ZWf55So5pmC5riF5o6J44CCICovCnZhciBDQUNIRSA9ICdzaG91aHUtZ2FtZS12Mic7CgovKiDpoJDlhYjlv6vlj5bmuIXllq7vvJrlkIzmmYLnlKjjgIzoqLvlhornr4TlnI3jgI3oiIfjgIzmnKzmqpTkuIrkuIDlsaTjgI3lhannqK7ln7rmupbntYTntrLlnYDvvIwKICAg5ZOq56iu5pS+5rOV6IO95oqT5Yiw5bCx5b+r5Y+W5ZOq56iu77yM5oqT5LiN5Yiw55qE5YCL5Yil55Wl6YGO77yM5LiN6K6T5a6J6KOd5pW05om55aSx5pWX44CCICovCmZ1bmN0aW9uIHByZWNhY2hlVXJscygpIHsKICB2YXIgc2NvcGUgPSBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZTsKICB2YXIgcGFyZW50ID0gbmV3IFVSTCgnLi4vJywgc2VsZi5sb2NhdGlvbi5ocmVmKS5ocmVmOwogIHZhciByZWwgPSBbCiAgICAnaW5kZXguaHRtbCcsCiAgICAnYXNzZXRzL2JveC5qcGcnLAogICAgJ2Fzc2V0cy9ib2FyZC5qcGcnLAogICAgJ2Fzc2V0cy9leGFtcGxlLmpwZycsCiAgICAnYXNzZXRzL2NlcnQtaTYzOTE0NS5qcGcnLAogICAgJ2Fzc2V0cy9jZXJ0LW01NTUwNDMuanBnJywKICAgICdhc3NldHMvY2VydC1tNTU1MDQ0LmpwZycsCiAgICAnYXNzZXRzL2NlcnQtbTU1NTA0NS5qcGcnLAogICAgJ2Fzc2V0cy9pY29uLTE5Mi5wbmcnLAogICAgJ2Fzc2V0cy9pY29uLTUxMi5wbmcnLAogICAgJ2Fzc2V0cy9pY29uLW1hc2thYmxlLTUxMi5wbmcnLAogICAgJ2Fzc2V0cy9hcHBsZS10b3VjaC1pY29uLnBuZycsCiAgICAnYXNzZXRzL21hbmlmZXN0LndlYm1hbmlmZXN0JwogIF07CiAgdmFyIHNlZW4gPSB7fTsKICB2YXIgdXJscyA9IFtdOwogIFtzY29wZSwgcGFyZW50XS5mb3JFYWNoKGZ1bmN0aW9uIChiYXNlKSB7CiAgICByZWwuZm9yRWFjaChmdW5jdGlvbiAocikgewogICAgICB2YXIgdSA9IG5ldyBVUkwociwgYmFzZSkuaHJlZjsKICAgICAgaWYgKCFzZWVuW3VdKSB7IHNlZW5bdV0gPSAxOyB1cmxzLnB1c2godSk7IH0KICAgIH0pOwogICAgLyogYXNzZXRzLyDnr4TlnI3kuIvlnJbniYflsLHlnKjlkIzlsaQgKi8KICAgIHJlbC5mb3JFYWNoKGZ1bmN0aW9uIChyKSB7CiAgICAgIGlmIChyLmluZGV4T2YoJ2Fzc2V0cy8nKSA9PT0gMCkgewogICAgICAgIHZhciB1MiA9IG5ldyBVUkwoci5zbGljZSg3KSwgYmFzZSkuaHJlZjsKICAgICAgICBpZiAoIXNlZW5bdTJdKSB7IHNlZW5bdTJdID0gMTsgdXJscy5wdXNoKHUyKTsgfQogICAgICB9CiAgICB9KTsKICB9KTsKICByZXR1cm4gdXJsczsKfQoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChwcmVjYWNoZVVybHMoKS5tYXAoZnVuY3Rpb24gKHUpIHsKICAgICAgICByZXR1cm4gY2FjaGUuYWRkKHUpLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyog5YCL5Yil55Wl6YGOICovIH0pOwogICAgICB9KSk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrKSB7CiAgICAgICAgcmV0dXJuIGsgPT09IENBQ0hFID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoayk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJywgZnVuY3Rpb24gKGV2ZW50KSB7CiAgdmFyIHJlcSA9IGV2ZW50LnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICdHRVQnKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CgogIC8qIOmggemdouWwjuiIqu+8muWFiOaKk+e2sui3r+acgOaWsOeJiO+8jOaykue2sui3r+aJjeeUqOW/q+WPlueahOmmlumggSAqLwogIGlmIChyZXEubW9kZSA9PT0gJ25hdmlnYXRlJykgewogICAgZXZlbnQucmVzcG9uZFdpdGgoCiAgICAgIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsgY2FjaGUucHV0KHJlcSwgY29weSk7IH0pOwogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsKICAgICAgICByZXR1cm4gY2FjaGVzLm1hdGNoKHJlcSwgeyBpZ25vcmVTZWFyY2g6IHRydWUgfSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgICBpZiAoaGl0KSByZXR1cm4gaGl0OwogICAgICAgICAgcmV0dXJuIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoKSB7CiAgICAgICAgICAgIHJldHVybiBjYWNoZXMubWF0Y2gobmV3IFVSTCgnaW5kZXguaHRtbCcsIHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlKS5ocmVmLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgICAgICAgIH0pLnRoZW4oZnVuY3Rpb24gKGhpdDIpIHsKICAgICAgICAgICAgcmV0dXJuIGhpdDIgfHwgY2FjaGVzLm1hdGNoKG5ldyBVUkwoJy4uL2luZGV4Lmh0bWwnLCBzZWxmLmxvY2F0aW9uLmhyZWYpLmhyZWYsIHsgaWdub3JlU2VhcmNoOiB0cnVlIH0pOwogICAgICAgICAgfSk7CiAgICAgICAgfSk7CiAgICAgIH0pCiAgICApOwogICAgcmV0dXJuOwogIH0KCiAgLyog5ZCM56uZ6LOH5rqQ6IiH5a2X5Z6L77ya5YWI57Wm5b+r5Y+W77yI5b+r77yJ77yM6IOM5pmv5YaN5pu05pawICovCiAgaWYgKHVybC5vcmlnaW4gPT09IHNlbGYubG9jYXRpb24ub3JpZ2luIHx8IHVybC5ob3N0bmFtZSA9PT0gJ2ZvbnRzLmdvb2dsZWFwaXMuY29tJyB8fCB1cmwuaG9zdG5hbWUgPT09ICdmb250cy5nc3RhdGljLmNvbScpIHsKICAgIGV2ZW50LnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMubWF0Y2gocmVxLCB7IGlnbm9yZVNlYXJjaDogZmFsc2UgfSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgdmFyIG5ldHdvcmsgPSBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgICAgaWYgKHJlcyAmJiAocmVzLm9rIHx8IHJlcy50eXBlID09PSAnb3BhcXVlJykpIHsKICAgICAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7IGNhY2hlLnB1dChyZXEsIGNvcHkpOyB9KTsKICAgICAgICAgIH0KICAgICAgICAgIHJldHVybiByZXM7CiAgICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gaGl0OyB9KTsKICAgICAgICByZXR1cm4gaGl0IHx8IG5ldHdvcms7CiAgICAgIH0pCiAgICApOwogIH0KICAvKiDlhbbku5bot6jnq5noq4vmsYLvvIjkvovlpoLoqIjnrpfns7vntbHpgKPntZDvvInkuI3mlJTmiKogKi8KfSk7Cg==',{scope:'./'})
+    navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'})
       .then(reportScope)
       .catch(function(){
-        return navigator.serviceWorker.register('sw.js')
+        return navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
           .then(reportScope)
           .catch(function(){
             if(!standalone) setStatus('此開啟方式不支援離線；安裝請用 Safari／Chrome 開啟。');
