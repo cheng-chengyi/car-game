@@ -2222,13 +2222,24 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
 .s1-actionbar .restart-btn,.s2-actionbar .restart-btn{flex:0 0 auto;min-height:56px}
 @media(max-width:560px){.s1-actionbar .restart-btn,.s2-actionbar .restart-btn{padding-left:12px;padding-right:12px}}
 @media(max-width:640px){.s3-actionbar .restart-btn{flex:0 0 98px;padding-left:6px;padding-right:6px}}
+/* v1.41：已用時間正數計時（練習＋挑戰都顯示，從按第一張牌卡起算）。
+   上方分數列收起時總分下方／旁邊常駐已用時間，遊戲中隨時看得到；
+   各關說明處（第三關是回合標籤列）也有一份。挑戰倒數維持原樣，
+   練習模式把倒數那段藏起來，只留已用時間。 */
+.elapsed{color:var(--teal-deep)}
+.hud-mini .mini-elapsed{white-space:nowrap}
+.hud-mini .mini-elapsed .timer{color:#b3126b}
+@media (prefers-color-scheme: dark){.hud-mini .mini-elapsed .timer{color:#ffd93c}}
+@media(min-width:641px){.hud-mini .mini-elapsed{margin-left:12px}}
+.chip.elapsed-chip b{color:var(--teal-deep)}
+.cd-wrap[hidden],.practice-note[hidden],.chip[hidden]{display:none}
 </style>
 </head>
 <body>
 <button type="button" id="update-bar" hidden>↻ 有新版本，點我更新</button>
 <div class="hud" id="hud"><div class="hud-in">
   <span class="hud-title">你的權利 ‧ 我來守護</span>
-  <span class="hud-mini" id="hud-mini"><span class="mini-total">總分 0/100</span></span>
+  <span class="hud-mini" id="hud-mini"><span class="mini-total">總分 0/100</span><span class="mini-elapsed">已用 <b class="timer" id="hud-elapsed">00:00</b></span></span>
   <div class="hud-chips">
     <span class="chip nav" id="chip1" role="button" tabindex="0" title="點此直接前往第一關">第一關 <b>— / 24</b></span>
     <span class="chip nav" id="chip2" role="button" tabindex="0" title="點此直接前往第二關">第二關 <b>— / 16</b></span>
@@ -2352,7 +2363,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   <div class="cardbox howto" id="howto">
     <h2>使用方法</h2>
     <ol>
-      <li><b>選模式、開始闖關：</b><span class="nb">挑戰模式前兩關 2 分鐘、</span><span class="nb">第三關每回合 3 分鐘倒數，</span><span class="nb">時間到先問你要</span><span class="nb">再來一次還是看答案；</span><span class="nb">練習模式不計時，慢慢想。</span></li>
+      <li><b>選模式、開始闖關：</b><span class="nb">挑戰模式前兩關 2 分鐘、</span><span class="nb">第三關每回合 3 分鐘倒數，</span><span class="nb">時間到先問你要</span><span class="nb">再來一次還是看答案；</span><span class="nb">計時從按第一張牌卡開始，</span><span class="nb">已用時間一直正數顯示；</span><span class="nb">練習模式不限時，慢慢想。</span></li>
       <li><b>第一關 ‧ 汽車保險：</b><span class="nb">險種牌卡原先淺粉紅，</span><span class="nb">輕輕按一下變深粉紅</span><span class="nb">加黃色外框，就是選好了；</span><span class="nb">再點它保障的所有格子</span><span class="nb">（也可輕輕拖進格子），</span><span class="nb">不用用力按。</span></li>
       <li><b>第二關 ‧ 車禍文件：</b><span class="nb">8 張文件牌卡，</span><span class="nb">依車禍處理順序排好。</span></li>
       <li><b>第三關 ‧ 賠償請求：</b><span class="nb">看情境題，</span><span class="nb">能請求的牌卡才擺進格子，</span><span class="nb">不能請求的留著不擺。</span></li>
@@ -2369,8 +2380,8 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   </div>
 
   <div class="modes" role="group" aria-label="遊戲模式">
-    <button class="modebtn on" id="mode-challenge">挑戰模式<small><span class="nb">前兩關 2 分鐘 ‧</span><span class="nb">第三關每回合 3 分鐘倒數 ‧</span><span class="nb">時間到先問再來一次或看答案</span></small></button>
-    <button class="modebtn" id="mode-practice">練習模式<small><span class="nb">不計時 ‧</span><span class="nb">慢慢想、慢慢擺</span></small></button>
+    <button class="modebtn on" id="mode-challenge">挑戰模式<small><span class="nb">前兩關 2 分鐘 ‧</span><span class="nb">第三關每回合 3 分鐘倒數 ‧</span><span class="nb">時間到先問再來一次或看答案 ‧</span><span class="nb">已用時間正數顯示</span></small></button>
+    <button class="modebtn" id="mode-practice">練習模式<small><span class="nb">不限時 ‧</span><span class="nb">已用時間正數顯示 ‧</span><span class="nb">慢慢想、慢慢擺</span></small></button>
   </div>
   <p style="text-align:center;color:var(--ink-soft);font-size:17px;margin:10px 0 0"><span class="nb">免註冊、免登入。</span></p>
 
@@ -2448,7 +2459,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   <div class="shead">
     <div class="kicker" style="color:var(--pink-deep)">第一階段 ‧ 滿分 24 分</div>
     <h2>汽車保險大考驗</h2>
-    <p><span class="nb"><b>險種牌卡原先淺粉紅，</b></span><span class="nb"><b>輕輕按一下變深粉紅</b></span><span class="nb"><b>加黃色外框，就是選好了，</b></span><span class="nb">不用用力按；</span><span class="nb">變色後再點它保障的所有格子</span><span class="nb">（可跨格、再點取消），</span><span class="nb">或輕輕拖進格子都可以。</span><span class="nb">8 張牌卡共 12 格，</span><span class="nb">全對 24 分。</span><span class="nb">倒數 <span class="timer" id="timer1">02:00</span>，</span><span class="nb">時間到會先問你要</span><span class="nb">再來一次還是看答案。</span></p>
+    <p><span class="nb"><b>險種牌卡原先淺粉紅，</b></span><span class="nb"><b>輕輕按一下變深粉紅</b></span><span class="nb"><b>加黃色外框，就是選好了，</b></span><span class="nb">不用用力按；</span><span class="nb">變色後再點它保障的所有格子</span><span class="nb">（可跨格、再點取消），</span><span class="nb">或輕輕拖進格子都可以。</span><span class="nb">8 張牌卡共 12 格，</span><span class="nb">全對 24 分。</span><span class="nb">已用時間 <span class="timer elapsed" id="elapsed1">00:00</span></span><span class="nb">（按第一張牌卡開始計時）；</span><span class="cd-wrap" id="cdwrap1"><span class="nb">挑戰倒數 <span class="timer" id="timer1">02:00</span>，</span><span class="nb">時間到會先問你要</span><span class="nb">再來一次還是看答案。</span></span><span class="nb practice-note" id="pnote1" hidden>練習模式不限時，慢慢想。</span></p>
     <details class="fold"><summary>玩法細節</summary><div class="fold-body">
       <p><span class="nb">例：強制險保車外的人</span><span class="nb">和車內的乘客，</span><span class="nb">不保駕駛、也不保車。</span><span class="nb">全部格子選對，</span><span class="nb">這張牌卡才算對；</span><span class="nb">每格 2 分。</span></p>
       <p><span class="nb">擺錯不用重來：</span><span class="nb">牌卡可拖到別格，</span><span class="nb">或拖回牌卡區取消</span><span class="nb">（點格子裡的牌卡</span><span class="nb">也會取消）。</span><span class="nb">超額責任險要放 3 格，</span><span class="nb">用點的比較輕鬆。</span></p>
@@ -2519,7 +2530,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   <div class="shead">
     <div class="kicker" style="color:var(--purple-deep)">第二階段 ‧ 滿分 16 分</div>
     <h2>車禍文件大考驗</h2>
-    <p><span class="nb"><b>文件牌卡原先淺紫色，</b></span><span class="nb"><b>輕輕按一下變深紫色</b></span><span class="nb"><b>加黃色外框，就是選好了，</b></span><span class="nb">不用用力按；</span><span class="nb">變色後再點順序格放下，</span><span class="nb">或輕輕往左拖進去都可以。</span><span class="nb">8 張排對 16 分。</span><span class="nb">倒數 <span class="timer" id="timer2">02:00</span>，</span><span class="nb">時間到會先問你要</span><span class="nb">再來一次還是看答案。</span></p>
+    <p><span class="nb"><b>文件牌卡原先淺紫色，</b></span><span class="nb"><b>輕輕按一下變深紫色</b></span><span class="nb"><b>加黃色外框，就是選好了，</b></span><span class="nb">不用用力按；</span><span class="nb">變色後再點順序格放下，</span><span class="nb">或輕輕往左拖進去都可以。</span><span class="nb">8 張排對 16 分。</span><span class="nb">已用時間 <span class="timer elapsed" id="elapsed2">00:00</span></span><span class="nb">（按第一張牌卡開始計時）；</span><span class="cd-wrap" id="cdwrap2"><span class="nb">挑戰倒數 <span class="timer" id="timer2">02:00</span>，</span><span class="nb">時間到會先問你要</span><span class="nb">再來一次還是看答案。</span></span><span class="nb practice-note" id="pnote2" hidden>練習模式不限時，慢慢想。</span></p>
     <details class="fold"><summary>玩法細節</summary><div class="fold-body">
       <p><span class="nb">第 1～5 步：</span><span class="nb">警方處理與文件取得；</span><span class="nb">第 6～8 步：調解。</span><span class="nb">每張排對位置 2 分。</span></p>
       <p><span class="nb">「現場照片」「現場圖」</span><span class="nb">第 2、3 位可互換，</span><span class="nb">不扣分。</span></p>
@@ -2609,11 +2620,12 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     <span class="chip" id="rchip1">第一回合 <b>— / 20</b></span>
     <span class="chip" id="rchip2">第二回合 <b>— / 20</b></span>
     <span class="chip" id="rchip3">第三回合 <b>— / 20</b></span>
-    <span class="chip">本回合倒數 <b class="timer" id="timer3">03:00</b></span>
+    <span class="chip elapsed-chip">本回合已用 <b class="timer elapsed" id="elapsed3">00:00</b></span>
+    <span class="chip" id="cdwrap3">本回合倒數 <b class="timer" id="timer3">03:00</b></span>
   </div>
 
   <div class="tutbox" style="border-color:var(--green-line)">
-    <b>規則：</b><span class="nb">3 回合，每回合 1 題、</span><span class="nb">判斷 20 張牌卡；</span><span class="nb">能請求的才擺，</span><span class="nb">不能請求的留著。</span><span class="nb">每張判斷對 1 分、</span><span class="nb">答錯 0 分不倒扣；</span><span class="nb">20＋20＋20＝</span><b>60 分</b><span class="nb">。每回合倒數 3 分鐘，</span><span class="nb">時間到會先問你要</span><span class="nb">再來一次還是看答案。</span><span class="nb">答對 60%／80%／100%</span><span class="nb">＝ 一／二／三顆星。</span>
+    <b>規則：</b><span class="nb">3 回合，每回合 1 題、</span><span class="nb">判斷 20 張牌卡；</span><span class="nb">能請求的才擺，</span><span class="nb">不能請求的留著。</span><span class="nb">每張判斷對 1 分、</span><span class="nb">答錯 0 分不倒扣；</span><span class="nb">20＋20＋20＝</span><b>60 分</b><span class="nb">。已用時間從按第一張牌卡</span><span class="nb">開始正數顯示；</span><span class="nb">挑戰模式每回合倒數 3 分鐘，</span><span class="nb">時間到會先問你要</span><span class="nb">再來一次還是看答案，</span><span class="nb">練習模式不限時。</span><span class="nb">答對 60%／80%／100%</span><span class="nb">＝ 一／二／三顆星。</span>
   </div>
 
   <div class="tutbox" id="tut3">
@@ -2803,7 +2815,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.40</div>
+  <div class="app-version" id="appVersion">v1.41</div>
 </section>
 
 </div>
@@ -2999,25 +3011,117 @@ $("#btn-sound").addEventListener("click",function(){
   if(soundOn){sndSelect(); setTimeout(sndFlip,90);}
 });
 
-/* ---------- countdown timers（挑戰模式 v1.34：第一、二關各 2 分鐘，
-   第三關每回合 3 分鐘；v1.39 起時間到不直接出答案，跳詢問視窗：
-   再來一次重玩該關／該回合不結算，看答案才結算） ---------- */
-var timers={}, timersLeft={};
+/* ---------- 計時器（v1.41：已用時間正數計時，練習＋挑戰都顯示；
+   挑戰模式另外保留倒數——第一、二關各 2 分鐘、第三關每回合
+   3 分鐘，v1.39 起時間到不直接出答案，跳詢問視窗：再來一次
+   重玩該關／該回合不結算，看答案才結算；練習模式不限時、
+   不倒數）。進關／選好情境題只是「待命」（armStageTimer，
+   已用 00:00、倒數滿格），玩家按第一張牌卡（或點格子）才
+   真正起算（beginStageTimer），讀說明、看題目的時間不算。
+   結算、時間到、跳關、回首頁都凍結已用時間停在最後秒數；
+   重新再來一次回到 00:00 待命，等下一次按牌卡。 ---------- */
+var stageTimers={}, timersLeft={}, hudElapsedSec=0, activeTimerKey=null;
 var STAGE_SECONDS={t1:120,t2:120,t3:180};
-function startCountdown(key,el,onExpire){
-  stopTimer(key); el.classList.remove("danger");
-  if(gameMode==="practice"){el.textContent="練習模式";timersLeft[key]=null;return}
-  var remain=STAGE_SECONDS[key]||120;
-  el.textContent=fmt(remain); timersLeft[key]=remain;
-  timers[key]=setInterval(function(){
-    remain--; timersLeft[key]=Math.max(remain,0);
-    el.textContent=fmt(Math.max(remain,0));
-    if(remain<=30)el.classList.add("danger");
-    if(remain<=0){stopTimer(key); if(onExpire)onExpire();}
-  },1000);
+function syncCountdownVisibility(){
+  var practice=gameMode==="practice";
+  [1,2,3].forEach(function(n){
+    var w=document.getElementById("cdwrap"+n); if(w)w.hidden=practice;
+    var pn=document.getElementById("pnote"+n); if(pn)pn.hidden=!practice;
+  });
 }
-function resetTimerEl(el){el.classList.remove("danger");var key="t"+(el.id||"").replace("timer","");el.textContent=gameMode==="practice"?"練習模式":fmt(STAGE_SECONDS[key]||120)}
-function stopTimer(key){if(timers[key]){clearInterval(timers[key]);delete timers[key]}}
+function paintTimer(key,force){
+  var st=stageTimers[key]; if(!st)return;
+  var sec=st.state==="running"?Math.floor((Date.now()-st.startedAt)/1000):st.elapsedSec;
+  if(!force&&sec===st.lastSec)return;
+  st.lastSec=sec;
+  if(st.elapsedEl)st.elapsedEl.textContent=fmt(sec);
+  if(activeTimerKey===key){
+    hudElapsedSec=sec;
+    var h=document.getElementById("hud-elapsed"); if(h)h.textContent=fmt(sec);
+  }
+  if(st.mode!=="practice"){
+    var remain=Math.max((STAGE_SECONDS[key]||120)-sec,0);
+    timersLeft[key]=remain;
+    st.el.textContent=fmt(remain);
+    st.el.classList.toggle("danger",st.state==="running"&&remain<=30);
+  }else timersLeft[key]=null;
+}
+function armStageTimer(key,el,onExpire){
+  var old=stageTimers[key];
+  if(old&&old.interval)clearInterval(old.interval);
+  el.classList.remove("danger");
+  activeTimerKey=key;
+  stageTimers[key]={el:el,elapsedEl:document.getElementById("elapsed"+key.slice(1)),
+    onExpire:onExpire,mode:gameMode,state:"armed",startedAt:0,elapsedSec:0,interval:null,lastSec:-1};
+  syncCountdownVisibility();
+  paintTimer(key,true);
+}
+function beginStageTimer(key){
+  var st=stageTimers[key];
+  if(!st||st.state!=="armed")return;
+  st.state="running"; st.startedAt=Date.now();
+  paintTimer(key,true);
+  st.interval=setInterval(function(){
+    paintTimer(key);
+    if(st.mode!=="practice"&&Math.floor((Date.now()-st.startedAt)/1000)>=(STAGE_SECONDS[key]||120)){
+      stopTimer(key); if(st.onExpire)st.onExpire();
+    }
+  },250);
+}
+function stopTimer(key){
+  var st=stageTimers[key]; if(!st)return;
+  if(st.interval){clearInterval(st.interval);st.interval=null}
+  if(st.state==="running")st.elapsedSec=Math.floor((Date.now()-st.startedAt)/1000);
+  if(st.state!=="stopped")st.state="stopped";
+  paintTimer(key,true);
+}
+function resetTimerEl(el){
+  var key="t"+(el.id||"").replace("timer","");
+  var st=stageTimers[key];
+  if(st&&st.interval)clearInterval(st.interval);
+  delete stageTimers[key];
+  el.classList.remove("danger");
+  el.textContent=fmt(STAGE_SECONDS[key]||120);
+  var ee=document.getElementById("elapsed"+key.slice(1)); if(ee)ee.textContent="00:00";
+  if(activeTimerKey===key){
+    hudElapsedSec=0;
+    var h=document.getElementById("hud-elapsed"); if(h)h.textContent="00:00";
+  }
+  syncCountdownVisibility();
+}
+/* 第一個動作＝按第一張牌卡（拖拉也算，pointerdown 就起算）
+   或點目標格子；鍵盤 Enter／空白鍵選卡同樣起算。教學題
+   （tut）不計時；拉桿捲動不算動作。 */
+function timerKeyForTarget(t){
+  if(!t||!t.closest)return null;
+  if(t.closest(".tray-sbar,.zone-sbar"))return null;
+  var drag=t.closest("[data-drag]");
+  if(drag){
+    var k=drag.getAttribute("data-drag")||"";
+    if(k.indexOf("s1")===0)return "t1";
+    if(k.indexOf("s2")===0)return "t2";
+    if(k.indexOf("s3")===0)return "t3";
+    return null;
+  }
+  if(t.closest("#board1 .zone"))return "t1";
+  if(t.closest("#slots2 .slot"))return "t2";
+  if(t.closest("#board3 .zone3"))return "t3";
+  return null;
+}
+document.addEventListener("pointerdown",function(e){
+  var k=timerKeyForTarget(e.target); if(k)beginStageTimer(k);
+},true);
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  var k=timerKeyForTarget(e.target); if(k)beginStageTimer(k);
+},true);
+/* 輔助點擊（開關裝置、語音控制等）可能只送 click、沒有
+   pointerdown，一樣算第一個動作；一般觸控 pointerdown 已先
+   起算，這裡重複呼叫沒有作用。 */
+document.addEventListener("click",function(e){
+  var k=timerKeyForTarget(e.target); if(k)beginStageTimer(k);
+},true);
+syncCountdownVisibility();
 
 /* ---------- 時間到詢問＋重新再來一次（v1.39）----------
    挑戰模式倒數結束不直接出答案：跳詢問「時間到了，要再來一次，
@@ -3037,10 +3141,10 @@ function onTimeUp(n){
 }
 function closeTimeUp(){$("#timeup-modal").classList.remove("on");_timeUpStage=0}
 function restartStage(n){
-  if(n===1){resetS1();startCountdown("t1",$("#timer1"),function(){onTimeUp(1)});
+  if(n===1){resetS1();armStageTimer("t1",$("#timer1"),function(){onTimeUp(1)});
     var p=document.querySelector(".s1-play");if(p)p.scrollIntoView({behavior:"instant",block:"start"});
     if(typeof updateTray1Thumb==="function")updateTray1Thumb();updateZoneBars()}
-  else if(n===2){resetS2();startCountdown("t2",$("#timer2"),function(){onTimeUp(2)});
+  else if(n===2){resetS2();armStageTimer("t2",$("#timer2"),function(){onTimeUp(2)});
     var p2=document.querySelector(".s2-play");if(p2)p2.scrollIntoView({behavior:"instant",block:"start"});
     if(typeof updateTray2Thumb==="function")updateTray2Thumb()}
   else if(n===3){if(s3Sit==null)return;S.s3[s3Round]=null;refreshChips();pickSit(s3Sit)}
@@ -3115,7 +3219,7 @@ function refreshChips(){
   var s3=S.s3.reduce(function(a,x){return a+(x||0)},0), s3done=S.s3.every(function(x){return x!=null});
   $("#chip3").innerHTML="第三關 <b>"+(S.s3.every(function(x){return x==null})?"—":s3)+" / 60</b>"; $("#chip3").classList.toggle("done",s3done);
   $("#chipT").innerHTML="總分 <b>"+totalScore()+" / 100</b>";
-  var _hm=$("#hud-mini"); if(_hm)_hm.innerHTML='<span class="mini-total">總分 '+totalScore()+'/100</span>';
+  var _hm=$("#hud-mini"); if(_hm)_hm.innerHTML='<span class="mini-total">總分 '+totalScore()+'/100</span><span class="mini-elapsed">已用 <b class="timer" id="hud-elapsed">'+fmt(hudElapsedSec)+'</b></span>';
   ["#rchip1","#rchip2","#rchip3"].forEach(function(id,i){var el=$(id);if(el)el.innerHTML="第"+"一二三"[i]+"回合 <b>"+(S.s3[i]==null?"—":S.s3[i])+" / "+S3_MAX[i]+"</b>"});
   updateS4Lock();
 }
@@ -3846,7 +3950,7 @@ function pickSit(i){
   $("#sitbanner").innerHTML="<b>情境題 "+(i+1)+"</b>　"+SITS[i].t;
   var _sm=$("#score3-max"); if(_sm)_sm.textContent=S3_MAX[s3Round];
   s3Order=shuffle(CLAIMS.map(function(_,i){return i}));
-  renderSitGrid(); renderS3(); startCountdown("t3",$("#timer3"),function(){onTimeUp(3)});
+  renderSitGrid(); renderS3(); armStageTimer("t3",$("#timer3"),function(){onTimeUp(3)});
   /* Land on the play area itself: the sticky situation banner tucks
      under the score bar, and left zones, right cards and the check
      button are all in one screen (the play area's scroll-margin
@@ -3991,7 +4095,7 @@ $$("#board3 .zone3").forEach(function(z){
     placeS3(s3Sel,z.getAttribute("data-z3")); s3Sel=null; markTargets3(); renderS3(); sndSnap();
   });
 });
-$("#btn-s3-change").addEventListener("click",function(){if(s3Scored)return;s3Sit=null;$("#play3").style.display="none";stopTimer("t3");renderSitGrid();window.scrollTo({top:0,behavior:"smooth"})});
+$("#btn-s3-change").addEventListener("click",function(){if(s3Scored)return;s3Sit=null;$("#play3").style.display="none";resetTimerEl($("#timer3"));renderSitGrid();window.scrollTo({top:0,behavior:"smooth"})});
 $("#btn-s3-restart").addEventListener("click",function(){sndSelect();restartStage(3)});
 $("#btn-s3-retry").addEventListener("click",function(){sndSelect();restartStage(3)});
 function doScoreS3(){
@@ -4088,30 +4192,32 @@ $("#btn-share").addEventListener("click",function(){
 });
 
 /* ================= NAV ================= */
-$("#mode-challenge").addEventListener("click",function(){gameMode="challenge";this.classList.add("on");$("#mode-practice").classList.remove("on");sndSnap()});
-$("#mode-practice").addEventListener("click",function(){gameMode="practice";this.classList.add("on");$("#mode-challenge").classList.remove("on");sndSnap()});
+$("#mode-challenge").addEventListener("click",function(){gameMode="challenge";this.classList.add("on");$("#mode-practice").classList.remove("on");syncCountdownVisibility();sndSnap()});
+$("#mode-practice").addEventListener("click",function(){gameMode="practice";this.classList.add("on");$("#mode-challenge").classList.remove("on");syncCountdownVisibility();sndSnap()});
 function stopAllTimers(){stopTimer("t1");stopTimer("t2");stopTimer("t3")}
 function goStage(n){
   stopAllTimers(); beep(660,.06);
-  if(n===1){if(s1Scored)resetS1();else{s1Order=shuffle(S1_TYPES.map(function(_,i){return i}));renderS1()} showView("view-s1"); startCountdown("t1",$("#timer1"),function(){onTimeUp(1)});
+  if(n===1){if(s1Scored)resetS1();else{s1Order=shuffle(S1_TYPES.map(function(_,i){return i}));renderS1()} showView("view-s1"); armStageTimer("t1",$("#timer1"),function(){onTimeUp(1)});
     /* Land on the play area itself (board + tray + check button in one
        screen on a laptop), not on the long instructions above it —
        the player can scroll up to re-read them any time. */
     setTimeout(function(){var _p=document.querySelector(".s1-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});if(typeof updateTray1Thumb==="function")updateTray1Thumb();updateZoneBars()},30); return}
-  if(n===2){if(s2Scored)resetS2();else{s2Order=shuffle(S2_DOCS.slice());renderS2()} showView("view-s2"); startCountdown("t2",$("#timer2"),function(){onTimeUp(2)});
+  if(n===2){if(s2Scored)resetS2();else{s2Order=shuffle(S2_DOCS.slice());renderS2()} showView("view-s2"); armStageTimer("t2",$("#timer2"),function(){onTimeUp(2)});
     /* Land on the play area itself: left slots, right cards and the
        check button all in one screen, cards visible right away. */
     setTimeout(function(){var _p=document.querySelector(".s2-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});if(typeof updateTray2Thumb==="function")updateTray2Thumb()},30); return}
-  /* Stage 3: countdown is per-round and starts when a situation card is picked (pickSit).
-     If a round is already in progress and unscored, restart its countdown on entry —
+  /* Stage 3: the timer is per-round and is armed when a situation card is picked (pickSit);
+     it only starts counting on the first card action (v1.41).
+     If a round is already in progress and unscored, re-arm its timer on entry —
      and reshuffle the claim-card tray, like every other stage entry. (Placements
      key off card indices, so reordering the tray never disturbs a round in progress.) */
   showView("view-s3");
   tutOrderState=shuffle(TUT.map(function(_,i){return i})); renderTut();
-  if(s3Sit!=null&&!s3Scored){s3Order=shuffle(CLAIMS.map(function(_,i){return i}));renderS3();startCountdown("t3",$("#timer3"),function(){onTimeUp(3)});
+  if(s3Sit!=null&&!s3Scored){s3Order=shuffle(CLAIMS.map(function(_,i){return i}));renderS3();armStageTimer("t3",$("#timer3"),function(){onTimeUp(3)});
     /* Re-entering mid-round lands back on the play area: banner, left
        zones, right cards and the check button in one screen. */
     setTimeout(function(){syncS3BannerH();var _p=document.querySelector(".s3-play");if(_p)_p.scrollIntoView({behavior:"instant",block:"start"});updateTray3Thumb();updateZoneBars()},30)}
+  else{activeTimerKey="t3";resetTimerEl($("#timer3"))}
 }
 $("#btn-start").addEventListener("click",function(){sendGameEvent("start");goStage(1)});
 var _d1=$("#btn-direct-1"),_d2=$("#btn-direct-2"),_d3=$("#btn-direct-3");
@@ -4134,7 +4240,7 @@ $("#btn-again").addEventListener("click",function(){
   resetS1(); resetS2();
   S.s3=[null,null,null]; s3Round=0; s3Sit=null; s3Used={}; s3Place={}; s3PlaceSeq={}; s3Sel=null; s3Scored=false;
   $("#play3").style.display="none"; resetTimerEl($("#timer3")); refreshChips(); renderSitGrid();
-  showView("view-s1"); startCountdown("t1",$("#timer1"),function(){onTimeUp(1)});
+  showView("view-s1"); armStageTimer("t1",$("#timer1"),function(){onTimeUp(1)});
 });
 
 /* ================= DRAG & DROP (tap-to-place also works) =================
@@ -4871,7 +4977,7 @@ window.setUsageCount=function(n){
      assets/version.txt（Muse 預覽只供 index.html 與 assets/）。
      cb(v)：抓到版號字串；都抓不到 cb('')。 */
   function fetchVersionFile(cb){
-    var paths=['version.txt','data:text/plain;base64,djEuNDAK'];
+    var paths=['version.txt','data:text/plain;base64,djEuNDEK'];
     var i=0;
     (function next(){
       if(i>=paths.length){ cb(''); return; }
