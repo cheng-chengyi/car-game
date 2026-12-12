@@ -1,5 +1,5 @@
 /* 你的權利・我來守護 PWA service worker */
-const CACHE = 'car-game-v67';
+const CACHE = 'car-game-v68';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-maskable.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
