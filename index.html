@@ -734,7 +734,7 @@ input[type=range]{accent-color:#ff5d9e}
       延伸路線」（第 9～13 步，延伸學習不計分），把偵查庭、
       起訴／簡易判決處刑、刑附民、民事庭一審、二審接在調解之後。
    3) 第三關：大圖只剩「車外的人／別人的車」兩格（不能請求的
-      不用擺，留在牌卡區）；狀況題橫幅改成黏性橫幅，捲到下面
+      不用擺，留在牌卡區）；情境題橫幅改成黏性橫幅，捲到下面
       擺卡時題目一直看得到，不會再被畫面吃掉。
    ============================================================ */
 @media(min-width:900px){
@@ -798,7 +798,7 @@ input[type=range]{accent-color:#ff5d9e}
       中央，不偏不倚。
    2) 第三關桌機版：原本左右兩欄都用 sticky，但右欄和容器一
       樣高、沒有可黏住滑移的空間，捲動時就整欄滑上去蓋住上方
-      的狀況題橫幅（右欄 z-index 又比橫幅高，所以文字被壓在
+      的情境題橫幅（右欄 z-index 又比橫幅高，所以文字被壓在
       下面）。改成：橫幅維持 sticky 黏在上方；左右兩欄改回
       一般版面流（不再 sticky），用同一個高度公式定高、各自
       內部捲動，欄位高度已扣掉橫幅與下方按鈕列，整個遊戲區
@@ -827,7 +827,7 @@ input[type=range]{accent-color:#ff5d9e}
    規則三：單欄內容收斂成同一條置中軸線——第二關順序格、
      訴訟延伸路線、文件牌卡區與結算計分卡同寬 760px 置中，
      上下看過去是一條直線，不會忽寬忽窄。
-   規則四：卡片格線（首頁配件／三階段介紹、狀況題、名詞
+   規則四：卡片格線（首頁配件／三階段介紹、情境題、名詞
      解釋、範例格）間距統一 12px，格子等高拉齊。
    規則五：區塊上下間距統一 16px；第一關大圖以中央圓形為
      軸上下對稱——上排兩格底部也留 38px，內容不貼近圓形，
@@ -857,7 +857,7 @@ input[type=range]{accent-color:#ff5d9e}
       下方、操作列黏在最下面——拖卡就是由下往上拉進格子。
    2) 第三關：取消左右並排，大圖在上（車外的人／別人的車兩格
       左右並排，跟參考檔第三關的大圖一樣），20 張牌卡區回到
-      大圖下方整排換行排列；狀況題橫幅一樣黏在最上方。
+      大圖下方整排換行排列；情境題橫幅一樣黏在最上方。
    3) 拖曳手感：被拖的卡緊貼手指抓的位置（不再固定偏移）、
       原卡變半透明、所有能放的格子先亮起來、手指底下的格子
       再加強高亮、放下成功格子閃一下確認（JS 配合）。
@@ -982,7 +982,7 @@ details.patentbox[open ] summary .pat-arrow{transform:rotate(180deg)}
    STAGE 3 MOBILE FIX — 兩格固定看得到＋牌卡區專屬拉桿
    1) 手機版：遊戲區（大圖＋牌卡區）高度鎖在一個畫面以內，
       大圖在上不動、牌卡在下方專屬捲動區裡滑——捲卡片時
-      「車外的人／別人的車」兩格不會再往上跑、被狀況題橫幅
+      「車外的人／別人的車」兩格不會再往上跑、被情境題橫幅
       蓋住；兩格的標題與說明文字也不再因放了卡就縮小或
       消失，隨時完整顯示。#board3 本身絕不可捲動（不可設
       max-height 百分比＋overflow-y:auto/scroll）：它的高度
@@ -1322,16 +1322,16 @@ body{overflow-x:clip}
 
 /* ============================================================
    STAGE 3 LEFT/RIGHT — 比照第二關的左右配置（教學題＋正式回合，
-   9 張狀況題、每一回合共用同一套版面）
+   9 張情境題、每一回合共用同一套版面）
    左半邊是兩格：車外的人在左上、別人的車在左下，上下疊好、
    固定看得到；右半邊是請求項目牌卡，直向捲動、右側有看得到
    的綠色拉桿可以直接拖。每張卡名稱一行、卡夠大好抓；用過的
    卡（已擺進左邊格子）自動沉到牌卡區最下方並變淡、標示放入
-   哪一格，上面只留還沒用的卡。狀況題橫幅黏在最上方不動，
+   哪一格，上面只留還沒用的卡。情境題橫幅黏在最上方不動，
    牌卡區的說明文字固定在捲動區上方不動，只有卡片在滑。
    對答按鈕在最下方橫跨左右兩欄，static 排在遊戲區裡，
    不浮動、不蓋牌卡。整個遊戲區高度鎖在一個畫面內（扣掉
-   分數列、狀況題橫幅與底部安全區），左格、右卡、按鈕同時
+   分數列、情境題橫幅與底部安全區），左格、右卡、按鈕同時
    看得到；拖卡從右邊往左拖進格子（JS 補了左拖意圖判斷，
    左拖不會被牌卡區捲動手勢吃掉），拖到格子會亮起來。
    左格裡放進的卡太多時，只有格子內部的卡片區捲動，
@@ -1629,7 +1629,7 @@ img,svg{-webkit-user-drag:none}
    （含放入後多一行的「已放入」標記），左邊兩格各約 129px，
    標題加放進的卡之外只留適當的拖放空間，不再大片留白。
    正式回合 20 張卡改以 520px 為上限（矮畫面仍依可用高度
-   再縮小、保證跟狀況題橫幅同畫面），右邊一次看得到約
+   再縮小、保證跟情境題橫幅同畫面），右邊一次看得到約
    五列卡、其餘在牌卡區內捲動，左邊兩格各約 230px，放多
    的卡在格內捲動。左右仍各佔一半、上下切齊等高。
    手機與平板（<900px）維持原本左右半半、等高版面不動。
@@ -1863,6 +1863,71 @@ details.fold>summary:after{font-size:19px}
 .ex-grid div{color:#26264f}
 .ex-grid div:nth-child(1),.ex-grid div:nth-child(3){background:#ffd7d7}
 .ex-grid div:nth-child(2),.ex-grid div:nth-child(4){background:#d3e7fb}
+
+/* ============================================================
+   第三關「系統隨意出題」＋最下方「意見回饋」
+   （2026-12-12：情境題除了自己挑，也可以讓系統隨意挑選
+   出題；遊戲最下方加意見回饋，可附最多三張截圖，寄到
+   bms.letter@gmail.com。字體一律 17px 以上，手機好按。）
+   ============================================================ */
+.sit.sit-random{grid-column:1/-1;background:#ffb3d1;text-align:center;font-size:19px;font-weight:800;line-height:1.6;padding:14px 16px}
+.sit.sit-random b{color:#26264f;font-size:22px;margin-bottom:2px}
+.feedback{margin-top:28px;text-align:center}
+.feedback h2{margin:0 0 6px}
+.feedback p{margin:0 auto 14px;max-width:640px}
+.feedback-open{font-size:20px;font-weight:900;padding:14px 38px;min-height:56px}
+.app-version{font-size:17px;font-weight:800;color:var(--ink-soft);margin-top:14px}
+.feedback-form{margin-top:18px;text-align:left}
+.feedback-form[hidden]{display:none}
+.fb-label{display:block;font-size:18px;font-weight:900;margin:16px 0 8px}
+.fb-label:first-child{margin-top:0}
+.fb-text{width:100%;font-family:inherit;font-size:18px;line-height:1.7;padding:12px 14px;border:3px solid #26264f;border-radius:16px;background:#fffef8;color:#26264f;resize:vertical;min-height:132px}
+.fb-text:focus-visible,.fb-add:focus-visible,.fb-del:focus-visible{outline:3.5px solid #ffd93c;outline-offset:2px}
+.fb-hint{font-size:17px;line-height:1.7;color:var(--ink-soft);margin:8px 0 0}
+.fb-addrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fb-add{font-size:18px;font-weight:900;padding:12px 24px;min-height:54px}
+.fb-count{font-size:17px;font-weight:800}
+.fb-thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.fb-thumbs:empty{margin-top:0}
+.fb-thumb{margin:0}
+.fb-thumb img{width:100%;height:118px;object-fit:cover;border:3px solid #26264f;border-radius:14px;background:#fff}
+.fb-thumb figcaption{font-size:17px;line-height:1.5;margin-top:6px;word-break:break-all}
+.fb-del{width:100%;margin-top:6px;font-size:17px;font-weight:900;padding:9px 10px;min-height:48px}
+.fb-status{font-size:17px;font-weight:800;line-height:1.7;margin:14px 0 0}
+.fb-status:empty{margin-top:0}
+.fb-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.fb-actions .tbtn{font-size:18px;font-weight:900;padding:13px 26px;min-height:56px}
+.fb-send{flex:1 1 220px}
+@media(max-width:560px){
+  .fb-thumbs{gap:8px}
+  .fb-thumb img{height:92px}
+  .fb-actions .tbtn{flex:1 1 100%}
+}
+
+/* ============================================================
+   左格收進框框＋牌卡區直接上下滑捲動（2026-12-12 玩家附
+   第三關照片：左邊兩格紅色邊框超出外框；習慣直接在牌卡
+   上面上下滑捲動，而不是拉旁邊的拉桿）
+   1) 左格溢出：大圖一律 overflow:hidden 裁在圓角框內，
+      而且每一格自己的外側角也給同弧度圓角（外框 28px
+      減邊框 5px＝23px），格子的直角背景不再衝出紅框
+      四角。第一關四格、第三關兩格、教學題兩格同一套。
+   2) 牌卡區手勢：牌卡區任意位置（牌卡上、空隙、標籤）
+      上下滑＝捲動牌卡清單，左右拖＝把牌卡拿起來拖去
+      格子，JS 以方向判斷區分（見拖曳區註解）。touch-action
+      關掉瀏覽器原生手勢，捲動與拖牌都由 JS 接手，才不會
+      互相吃掉；右邊拉桿保留，顯示位置、也能直接拉。
+   ============================================================ */
+.s3-play #board3,.tut-play #tut-board,#board1{overflow:hidden;overflow-y:hidden}
+#board3 .zone3.out,#tut-board .zone3.out{border-radius:23px 23px 0 0}
+#board3 .zone3.car,#tut-board .zone3.car{border-radius:0 0 23px 23px}
+#board1 .zone.out{border-radius:23px 0 0 0}
+#board1 .zone.inn{border-radius:0 23px 0 0}
+#board1 .zone.other{border-radius:0 0 0 23px}
+#board1 .zone.own{border-radius:0 0 23px 0}
+.tray-scroll,.tray-label{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tray-scroll{cursor:grab}
+.tray-scroll:active{cursor:grabbing}
 </style>
 </head>
 <body>
@@ -1945,8 +2010,8 @@ details.fold>summary:after{font-size:19px}
       </div>
       <div class="sample-card sc-sit">
         <div class="sample-top"><span class="sample-count">9 張</span></div>
-        <div class="sample-art"><div class="sample-qa"><b>狀況題 1</b>對方 30 歲，機車毀損及鎖骨骨折須治療 3 個月……<br /><b style="margin-top:4px">解答</b>醫療費、看護費……</div></div>
-        <div class="sample-foot">狀況題題目及解答</div>
+        <div class="sample-art"><div class="sample-qa"><b>情境題 1</b>對方 30 歲，機車毀損及鎖骨骨折須治療 3 個月……<br /><b style="margin-top:4px">解答</b>醫療費、看護費……</div></div>
+        <div class="sample-foot">情境題題目及解答</div>
       </div>
       <div class="sample-card sc-score">
         <div class="sample-top"><span class="sample-count">1 張</span></div>
@@ -2079,6 +2144,7 @@ details.fold>summary:after{font-size:19px}
     <details class="fold"><summary>玩法細節</summary><div class="fold-body">
       <p>例：強制險同時保車外、車內的人。全部格子選對，這張才算對；每格 2.5 分。</p>
       <p>擺錯不用重來：卡可拖到別格，或拖回牌卡區取消（點格子裡的卡也會取消）。超額責任險要放 3 格，用點的比較輕鬆。</p>
+      <p>牌卡區直接上下滑就能捲動牌卡；要拖卡，先左右拖一下把卡拿起來，再拖到格子。</p>
       <p>「車內的人」＝駕駛＋乘客；但駕駛人傷害險只保駕駛、乘客險只保乘客。</p>
       <p>8 張都選好後按「翻牌對答」。超時只是沒時間獎勵，不算失敗。分數列點右上角可展開／收起。</p>
     </div></details>
@@ -2155,6 +2221,7 @@ details.fold>summary:after{font-size:19px}
       <p>第 1～5 步：警方處理與文件取得；第 6～8 步：調解。每張 2.5 分。</p>
       <p>「現場照片」「現場圖」第 2、3 位可互換，不扣分。</p>
       <p>放錯可重拉：拖到別格會自動交換，拖回牌卡區拿回；點已放好的格子也能拿回。</p>
+      <p>牌卡區直接上下滑就能捲動牌卡；往左拖才是把牌卡拖進順序格。</p>
       <p>排完下方有訴訟延伸路線（不計分）。</p>
     </div></details>
   </div>
@@ -2170,7 +2237,7 @@ details.fold>summary:after{font-size:19px}
 
   <div class="s2-play">
   <div class="slots" id="slots2"></div>
-  <div class="tray" id="tray2"><span class="tray-label">車禍文件牌卡</span><div class="tray-scrollwrap"><div class="tray-scroll" id="tray2-scroll"></div><div class="tray-sbar" id="tray2-sbar" role="scrollbar" aria-label="車禍文件牌卡捲動拉桿" aria-controls="tray2-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tray2-thumb"></div></div></div></div>
+  <div class="tray" id="tray2"><span class="tray-label">車禍文件牌卡<br /><span class="tray-sub">上下滑捲動；往左拖進順序格</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tray2-scroll"></div><div class="tray-sbar" id="tray2-sbar" role="scrollbar" aria-label="車禍文件牌卡捲動拉桿" aria-controls="tray2-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tray2-thumb"></div></div></div></div>
   <div class="s2-actionbar">
     <button class="tbtn primary" id="btn-s2-check2" disabled>翻牌對答（還差 8 張）</button>
   </div>
@@ -2210,11 +2277,12 @@ details.fold>summary:after{font-size:19px}
   <div class="shead">
     <div class="kicker" style="color:var(--green-deep)">第三階段 ‧ 共三回合 ‧ 合計滿分 50 分</div>
     <h2>賠償請求大考驗</h2>
-    <p>選一張情境題，把能請求的項目圖卡由右至左拖進方格內（也可先點擊圖卡，再點擊方格）。若是認為不能請求的項目，則不需要把不用請求的項目圖卡擺放進入方格。</p>
+    <p>選一張情境題（自己挑，或點「系統隨意出題」讓系統隨機挑一題），把能請求的項目圖卡由右至左拖進方格內（也可先點擊圖卡，再點擊方格）。若是認為不能請求的項目，則不需要把不用請求的項目圖卡擺放進入方格。</p>
     <details class="fold"><summary>玩法細節</summary><div class="fold-body">
       <p>左上「車外的人」＝人身項目；左下「別人的車」＝財物項目。</p>
       <p>擺錯可拖回右邊，或點格子裡的卡拿回。沒擺出去的卡，對答時視為不能請求。</p>
       <p>題目固定在上方，擺卡時看得到。每回合換一題，共三回合。</p>
+      <p>牌卡區直接上下滑就能捲動牌卡；往左拖才是把牌卡拖進格子。</p>
     </div></details>
   </div>
   <div class="skip-wrap">
@@ -2258,7 +2326,7 @@ details.fold>summary:after{font-size:19px}
     <p id="tut-msg" style="font-weight:800;line-height:1.8"></p>
   </div>
 
-  <h3 style="margin:16px 0 0" id="sit-pick-title">選一張狀況題（第 <span id="round-num">1</span> 回合）</h3>
+  <h3 style="margin:16px 0 0" id="sit-pick-title">選一張情境題，或讓系統隨意出題（第 <span id="round-num">1</span> 回合）</h3>
   <div class="sitgrid" id="sitgrid"></div>
 
   <div id="play3" style="display:none">
@@ -2270,7 +2338,7 @@ details.fold>summary:after{font-size:19px}
     </div>
     <div class="tray" id="tray3"><span class="tray-label">賠償請求牌卡共 20 張</span></div>
     <div class="s3-actionbar">
-      <button class="tbtn" id="btn-s3-change">換一張狀況題</button>
+      <button class="tbtn" id="btn-s3-change">換一張情境題</button>
       <button class="tbtn primary" id="btn-s3-check" disabled>發放解答 ‧ 對答（先擺一張卡）</button>
     </div>
     </div>
@@ -2347,7 +2415,7 @@ details.fold>summary:after{font-size:19px}
     <p>示範：醫療費 250,000 ＋ 車輛毀損 120,000 ＝ 370,000；我方過失 30%，強制險給付 200,000 → 370,000 × 70% − 200,000 ＝ <b>59,000 元</b>。</p>
   </div></details>
 
-  <h3 style="margin:18px 0 0">選一道狀況題來試算</h3>
+  <h3 style="margin:18px 0 0">選一道情境題來試算</h3>
   <div class="sitgrid" id="s4-sits"></div>
 
   <div id="s4-body" style="display:none">
@@ -2402,6 +2470,32 @@ details.fold>summary:after{font-size:19px}
     </div>
   </div>
   <p class="foot">最佳方案有限公司 BEST method.com.tw<br /><a href="http://www.bestmethod.com.tw" target="_blank" rel="noopener">http://www.bestmethod.com.tw</a></p>
+</section>
+
+<!-- ============ 意見回饋（遊戲最下方，每一關都看得到） ============ -->
+<section class="cardbox feedback" id="feedback" aria-labelledby="feedback-title">
+  <h2 id="feedback-title">意見回饋</h2>
+  <p>玩的時候有問題、看不懂，或想到更好的玩法，都寫給我們。也可以附上截圖，最多三張。</p>
+  <button class="tbtn primary feedback-open" id="btn-feedback-open" type="button" aria-expanded="false" aria-controls="feedback-form">意見回饋</button>
+  <form class="feedback-form" id="feedback-form" hidden>
+    <label class="fb-label" for="fb-text">意見內容</label>
+    <textarea class="fb-text" id="fb-text" rows="5" placeholder="例：第三關有一張卡我看不懂……"></textarea>
+    <span class="fb-label" id="fb-attach-label">附截圖（最多三張）</span>
+    <div class="fb-addrow">
+      <button class="tbtn fb-add" id="btn-fb-add" type="button">選擇截圖</button>
+      <span class="fb-count" id="fb-count">已附 0 / 3 張</span>
+    </div>
+    <input type="file" id="fb-files" accept="image/*" multiple hidden aria-labelledby="fb-attach-label" />
+    <p class="fb-hint">截圖會自動縮小再寄出，不用自己處理。選好後會顯示縮圖，不想附的可以刪除。</p>
+    <div class="fb-thumbs" id="fb-thumbs"></div>
+    <p class="fb-hint">送出時會開啟你的郵件 App（或分享選單，請選郵件 App），收件人請填 <b>bms.letter@gmail.com</b>，確認內容後再寄出。</p>
+    <p class="fb-status" id="fb-status" aria-live="polite"></p>
+    <div class="fb-actions">
+      <button class="tbtn primary fb-send" id="btn-fb-send" type="submit">送出意見</button>
+      <button class="tbtn" id="btn-fb-close" type="button">收起</button>
+    </div>
+  </form>
+  <div class="app-version" id="appVersion">v1.00</div>
 </section>
 
 </div>
@@ -2903,7 +2997,7 @@ function renderS2(keepTrayScroll){
      (Array.sort is stable, so shuffled order holds inside each group.)
      Every card name is nowrap: one line, never wrapped. */
   var tray=$("#tray2");
-  tray.innerHTML='<span class="tray-label">車禍文件牌卡</span><div class="tray-scrollwrap"><div class="tray-scroll" id="tray2-scroll"></div><div class="tray-sbar" id="tray2-sbar" role="scrollbar" aria-label="車禍文件牌卡捲動拉桿" aria-controls="tray2-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tray2-thumb"></div></div></div>';
+  tray.innerHTML='<span class="tray-label">車禍文件牌卡<br /><span class="tray-sub">上下滑捲動；往左拖進順序格</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tray2-scroll"></div><div class="tray-sbar" id="tray2-sbar" role="scrollbar" aria-label="車禍文件牌卡捲動拉桿" aria-controls="tray2-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tray2-thumb"></div></div></div>';
   var sc2=$("#tray2-scroll");
   var slotOf={}; Object.keys(s2Place).forEach(function(k){slotOf[s2Place[k]]=+k});
   var sorted2=s2Order.slice().sort(function(a,b){
@@ -3027,7 +3121,7 @@ $("#btn-s2-retry").addEventListener("click",function(){resetS2();startCountdown(
 
 /* ================= STAGE 3 =================
    20 張賠償請求卡：與車禍賠償計算系統（v6.66）的 20 個請求權項目
-   完全一致、名稱照系統原文，不受原版桌遊 12 張的限制。9 張狀況題
+   完全一致、名稱照系統原文，不受原版桌遊 12 張的限制。9 張情境題
    的答案串為 20 碼，順序同 CLAIMS。O=車外的人 C=別人的車 X=不能請求 */
 var CLAIMS=[
  {n:"醫療費",d:"受傷後在醫院的治療、手術、住院等醫療費用"},
@@ -3075,6 +3169,10 @@ var s3Order=shuffle(CLAIMS.map(function(_,i){return i}));
 /* S3 tutorial (not scored): 3 cards */
 var TUT=[{n:"醫療費",a:"O"},{n:"財物損失",a:"C"},{n:"殯葬費",a:"X"}];
 var tutPlace={}, tutSel=null, tutDone=false;
+/* 教學題牌卡跟三關一樣，每一次出現都是隨機排列：進第三關時
+   重新洗牌（goStage），renderTut 只依這個順序排、用過的沉底，
+   擺卡過程中不重洗，卡不會在手指下跳位。 */
+var tutOrderState=shuffle(TUT.map(function(_,i){return i}));
 function renderTut(keepTrayScroll){
   /* Same left/right layout as the real rounds: zones on the left,
      cards on the right in their own scroll area with a visible green
@@ -3084,9 +3182,9 @@ function renderTut(keepTrayScroll){
   var prevTrayScroll=0;
   {var _psc=document.getElementById("tut-tray-scroll");if(_psc)prevTrayScroll=_psc.scrollTop}
   var tray=$("#tut-tray");
-  tray.innerHTML='<span class="tray-label">教學題牌卡<br /><span class="tray-sub">往左拖進格子；不能請求的不用擺</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tut-tray-scroll"></div><div class="tray-sbar" id="tut-tray-sbar" role="scrollbar" aria-label="教學題牌卡捲動拉桿" aria-controls="tut-tray-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tut-tray-thumb"></div></div></div>';
+  tray.innerHTML='<span class="tray-label">教學題牌卡<br /><span class="tray-sub">上下滑捲動；往左拖進格子，不能請求的不用擺</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tut-tray-scroll"></div><div class="tray-sbar" id="tut-tray-sbar" role="scrollbar" aria-label="教學題牌卡捲動拉桿" aria-controls="tut-tray-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tut-tray-thumb"></div></div></div>';
   var scT=$("#tut-tray-scroll");
-  var tutOrder=TUT.map(function(_,i){return i}).sort(function(a,b){
+  var tutOrder=tutOrderState.slice().sort(function(a,b){
     return ((tutPlace[b]==null)?1:0)-((tutPlace[a]==null)?1:0);
   });
   tutOrder.forEach(function(idx){
@@ -3191,20 +3289,37 @@ $("#defs-list").innerHTML=CLAIMS.map(function(c){return "<div><b>"+c.n+"</b>"+c.
 
 function renderSitGrid(){
   var g=$("#sitgrid"); g.innerHTML="";
+  /* 系統隨意出題：不想自己挑的玩家點這張，系統從還沒玩過的
+     情境題裡隨機挑一題開始本回合（三回合都可以）。 */
+  var rb=document.createElement("button");
+  rb.className="sit sit-random";
+  rb.innerHTML="<b>系統隨意出題</b>不想挑？點這裡，系統隨機挑一題給你（不會重複本局玩過的）";
+  rb.addEventListener("click",function(){pickRandomSit()});
+  g.appendChild(rb);
   SITS.forEach(function(s,i){
     var b=document.createElement("button");
     b.className="sit"+(s3Used[i]?" used":"")+(s3Sit===i?" picked":"");
-    b.innerHTML="<b>狀況題 "+(i+1)+"</b>"+s.t+(s3Used[i]?"<br />（本局已玩過）":"");
+    b.innerHTML="<b>情境題 "+(i+1)+"</b>"+s.t+(s3Used[i]?"<br />（本局已玩過）":"");
     b.disabled=!!s3Used[i];
     b.addEventListener("click",function(){pickSit(i)});
     g.appendChild(b);
   });
   $("#round-num").textContent=s3Round+1;
 }
+/* 系統隨意出題：從本局還沒玩過的情境題隨機挑一題；若目前
+   已挑了一題但還沒對答，也避開那一題，換題才真的換掉。
+   計分與規則跟自己挑題完全一樣。 */
+function pickRandomSit(){
+  var pool=SITS.map(function(s,i){return i}).filter(function(i){return !s3Used[i]});
+  var fresh=pool.filter(function(i){return i!==s3Sit});
+  if(fresh.length)pool=fresh;
+  if(!pool.length)pool=SITS.map(function(s,i){return i});
+  pickSit(pool[Math.floor(Math.random()*pool.length)]);
+}
 function pickSit(i){
   s3Sit=i; s3Place={}; s3Sel=null; s3Scored=false;
   $("#play3").style.display="block"; $("#result3").classList.remove("on");
-  $("#sitbanner").innerHTML="<b>狀況題 "+(i+1)+"</b>　"+SITS[i].t;
+  $("#sitbanner").innerHTML="<b>情境題 "+(i+1)+"</b>　"+SITS[i].t;
   var _sm=$("#score3-max"); if(_sm)_sm.textContent=S3_MAX[s3Round];
   s3Order=shuffle(CLAIMS.map(function(_,i){return i}));
   renderSitGrid(); renderS3(); startCountdown("t3",$("#timer3"),function(){doScoreS3()});
@@ -3239,7 +3354,7 @@ function renderS3(keepTrayScroll){
   var prevTrayScroll=0;
   {var _psc=document.getElementById("tray3-scroll");if(_psc)prevTrayScroll=_psc.scrollTop}
   var tray=$("#tray3");
-  tray.innerHTML='<span class="tray-label">賠償請求牌卡共 20 張<br /><span class="tray-sub">往左拖進格子；不能請求的不用擺，留在這裡</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tray3-scroll"></div><div class="tray-sbar" id="tray3-sbar" role="scrollbar" aria-label="請求項目牌卡捲動拉桿" aria-controls="tray3-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tray3-thumb"></div></div></div>';
+  tray.innerHTML='<span class="tray-label">賠償請求牌卡共 20 張<br /><span class="tray-sub">上下滑捲動；往左拖進格子，不能請求的不用擺</span></span><div class="tray-scrollwrap"><div class="tray-scroll" id="tray3-scroll"></div><div class="tray-sbar" id="tray3-sbar" role="scrollbar" aria-label="請求項目牌卡捲動拉桿" aria-controls="tray3-scroll" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tray-thumb" id="tray3-thumb"></div></div></div>';
   var sc3=$("#tray3-scroll");
   var sorted3=s3Order.slice().sort(function(a,b){
     return ((s3Place[b]==null)?1:0)-((s3Place[a]==null)?1:0);
@@ -3359,7 +3474,7 @@ function doScoreS3(){
   $("#bonus3").textContent=tb3>0?("挑戰模式時間獎勵 +"+tb3+" 分（不計入 100 分總分）"):"";
   $("#stars3").innerHTML=starStr(score,S3_MAX[s3Round]);
   var wrong=[]; CLAIMS.forEach(function(c,idx){var p=s3Place[idx]||"X",a=SITS[s3Sit].a[idx];if(p===a)return;
-    var why=a==="X"?"這題的狀況用不到這一項，不能請求——不用擺，留在牌卡區就好，你卻擺到了「"+ANS_LABEL[p]+"」。":
+    var why=a==="X"?"這題的情境用不到這一項，不能請求——不用擺，留在牌卡區就好，你卻擺到了「"+ANS_LABEL[p]+"」。":
       p==="X"?"這項可以請求，你把它留在牌卡區沒擺（沒擺＝不能請求），正確是擺「"+ANS_LABEL[a]+"」。":
       a==="O"?"這是人身的損害，擺「車外的人」：人就是人。":"這是財物的損害，擺「別人的車」：財損就財損。";
     wrong.push("<b>"+c.n+"</b> → "+ANS_LABEL[a]+"<br /><span style='opacity:.85'>"+c.d+"——"+why+"</span>")});
@@ -3454,6 +3569,7 @@ function goStage(n){
      and reshuffle the claim-card tray, like every other stage entry. (Placements
      key off card indices, so reordering the tray never disturbs a round in progress.) */
   showView("view-s3");
+  tutOrderState=shuffle(TUT.map(function(_,i){return i})); renderTut();
   if(s3Sit!=null&&!s3Scored){s3Order=shuffle(CLAIMS.map(function(_,i){return i}));renderS3();startCountdown("t3",$("#timer3"),function(){doScoreS3()});
     /* Re-entering mid-round lands back on the play area: banner, left
        zones, right cards and the check button in one screen. */
@@ -3619,48 +3735,92 @@ document.addEventListener("click",function(e){if(Date.now()<suppressClickUntil){
 document.addEventListener("dragstart",function(e){
   if(e.target&&e.target.closest&&e.target.closest("[data-drag],img"))e.preventDefault();
 });
+/* 牌卡區手勢（第一、二、三關＋教學題同一套，2026-12-12
+   玩家習慣直接在牌卡上面上下滑，而不是拉旁邊的拉桿）：
+   在牌卡區任意位置（牌卡上、空隙、標籤、已用完的卡）
+   上下滑＝捲動牌卡清單（手指/滑鼠都可以，放開有慣性）；
+   左右拖（往左拖進格子）＝把牌卡拿起來拖。方向一開始就
+   分清楚：垂直位移明顯大於水平＝捲動，水平明顯大於垂直
+   ＝拖牌，斜著拖就等方向明確或距離夠了再決定，兩者不
+   互相干擾。右邊拉桿保留顯示位置、也能直接拉。
+   已放進格子的卡不在牌卡區，照舊往任何方向拖都拿得起來。 */
+var trayMomentumRAF=null;
+function stopTrayMomentum(){if(trayMomentumRAF){cancelAnimationFrame(trayMomentumRAF);trayMomentumRAF=null}}
+function startTrayMomentum(sc,vel){
+  stopTrayMomentum();
+  if(!sc||!isFinite(vel)||Math.abs(vel)<0.05)return;
+  vel=Math.max(-2.5,Math.min(2.5,vel));
+  var last=performance.now();
+  function step(now){
+    var dt=Math.min(50,now-last); last=now;
+    var before=sc.scrollTop;
+    sc.scrollTop+=vel*dt;
+    vel*=Math.pow(0.95,dt/16.7);
+    if(Math.abs(vel)<0.02||sc.scrollTop===before){trayMomentumRAF=null;return}
+    trayMomentumRAF=requestAnimationFrame(step);
+  }
+  trayMomentumRAF=requestAnimationFrame(step);
+}
+document.addEventListener("wheel",function(e){
+  if(e.target&&e.target.closest&&e.target.closest(".tray-scroll"))stopTrayMomentum();
+},{passive:true});
 document.addEventListener("pointerdown",function(e){
   if(e.isPrimary===false)return;
   if(e.pointerType==="mouse"&&e.button!==0)return;
-  var el=e.target&&e.target.closest?e.target.closest("[data-drag]"):null;
-  if(!el)return;
+  stopTrayMomentum();
+  if(!e.target||!e.target.closest)return;
+  if(e.target.closest(".tray-sbar"))return; /* 拉桿自己處理 */
+  var el=e.target.closest("[data-drag]");
+  var trayBox=e.target.closest("#tray1,#tray2,#tray3,#tut-tray");
+  if(!el&&!trayBox)return;
   dragLastX=e.clientX; dragLastY=e.clientY;
-  var r0=el.getBoundingClientRect();
-  dragInfo={kind:el.getAttribute("data-drag"),el:el,x0:e.clientX,y0:e.clientY,moved:false,ghost:null,ghostW:0,hoverEl:null,playVisible:null,frameNo:0,
-    grabDX:e.clientX-r0.left,grabDY:e.clientY-r0.top,
+  var r0=el?el.getBoundingClientRect():null;
+  dragInfo={kind:el?el.getAttribute("data-drag"):null,el:el,x0:e.clientX,y0:e.clientY,moved:false,ghost:null,ghostW:0,hoverEl:null,playVisible:null,frameNo:0,
+    grabDX:r0?e.clientX-r0.left:0,grabDY:r0?e.clientY-r0.top:0,
     ptrType:e.pointerType||"",
     /* Low lift threshold: a trackpad click-drag moves in small
        increments, and the old 8px made cards feel stuck before
-       they lifted. 4px for mouse, 7px for touch (tap jitter). */
+       they lifted. 4px for mouse, 7px for touch (tap jitter).
+       Inside a tray the direction test below decides first. */
     threshold:e.pointerType==="mouse"?4:7,
-    trayScroll:(el.closest&&el.closest("#tray1"))?"tray1-scroll":((el.closest&&el.closest("#tray2"))?"tray2-scroll":((el.closest&&el.closest("#tray3"))?"tray3-scroll":((el.closest&&el.closest("#tut-tray"))?"tut-tray-scroll":null))),
-    scrollDist:0};
+    trayScroll:trayBox?trayBox.id+"-scroll":null,
+    mode:null,scrollDist:0,vel:0,lastT:e.timeStamp||performance.now()};
+  try{(el||trayBox).setPointerCapture(e.pointerId)}catch(err){}
 });
 document.addEventListener("pointermove",function(e){
   if(!dragInfo||e.isPrimary===false)return;
   var prevY=dragLastY;
   dragLastX=e.clientX; dragLastY=e.clientY;
-  /* Touch only: a gentle swipe that stays inside the tray scrolls
-     ONLY the tray; a clear drag toward the targets (up in stage 1,
-     left in stages 2/3 where cards sit right of their targets)
-     starts card-drag mode right away. Mouse/trackpad never takes
-     this path — the wheel and the tray slider scroll the tray. */
-  if(!dragInfo.moved&&dragInfo.trayScroll&&dragInfo.ptrType!=="mouse"){
-    var totalDy=e.clientY-dragInfo.y0;
-    var upwardIntent=totalDy<-16;
-    var leftwardIntent=(dragInfo.trayScroll==="tray2-scroll"||dragInfo.trayScroll==="tray3-scroll"||dragInfo.trayScroll==="tut-tray-scroll")&&(e.clientX-dragInfo.x0)<-16;
-    if(!upwardIntent&&!leftwardIntent){
-      var trayEl=document.getElementById(dragInfo.trayScroll);
-      var tr=trayEl?trayEl.getBoundingClientRect():null;
-      if(tr&&e.clientY>=tr.top-8){
-        var dy=e.clientY-prevY;
-        if(dy!==0)trayEl.scrollTop-=dy;
-        dragInfo.scrollDist=(dragInfo.scrollDist||0)+Math.abs(dy);
-        return;
-      }
+  var now=e.timeStamp||performance.now();
+  if(!dragInfo.moved&&dragInfo.trayScroll){
+    var dx=e.clientX-dragInfo.x0, dy=e.clientY-dragInfo.y0;
+    var adx=Math.abs(dx), ady=Math.abs(dy);
+    if(dragInfo.mode!=="scroll"){
+      var vThresh=dragInfo.ptrType==="mouse"?6:8;
+      var hThresh=dragInfo.ptrType==="mouse"?8:12;
+      if(ady>=vThresh&&ady>=adx*1.15)dragInfo.mode="scroll";
+      else if(dragInfo.el&&adx>=hThresh&&adx>ady*1.15)dragInfo.mode="drag";
+      else if(Math.hypot(dx,dy)>28)dragInfo.mode=(ady>=adx||!dragInfo.el)?"scroll":"drag";
+      else return; /* 方向還不明確（或只是點按抖動），先等 */
     }
+    if(dragInfo.mode==="scroll"){
+      var sc=document.getElementById(dragInfo.trayScroll);
+      var ddy=e.clientY-prevY, dt=now-dragInfo.lastT;
+      if(sc&&ddy!==0){
+        sc.scrollTop-=ddy; /* 牌卡跟著手指/滑鼠走 */
+        dragInfo.scrollDist+=Math.abs(ddy);
+        if(dt>0){
+          var inst=-ddy/dt; /* scrollTop 速度 px/ms，給慣性用 */
+          dragInfo.vel=dragInfo.vel*0.7+inst*0.3;
+        }
+      }
+      dragInfo.lastT=now;
+      return;
+    }
+    /* mode==="drag"：往下走，把牌卡拿起來 */
   }
-  if(!dragInfo.moved&&Math.hypot(e.clientX-dragInfo.x0,e.clientY-dragInfo.y0)>dragInfo.threshold){
+  if(!dragInfo.el)return;
+  if(!dragInfo.moved&&(dragInfo.mode==="drag"||Math.hypot(e.clientX-dragInfo.x0,e.clientY-dragInfo.y0)>dragInfo.threshold)){
     dragInfo.moved=true;
     var g=dragInfo.el.cloneNode(true); g.classList.add("drag-ghost");
     dragInfo.ghostW=dragInfo.el.offsetWidth;
@@ -3688,6 +3848,13 @@ document.addEventListener("pointerup",function(e){
   stopDragScroll();
   if(d.ghost)d.ghost.remove();
   clearDragMarks();
+  if(d.mode==="scroll"){
+    if(d.scrollDist>8)suppressClickUntil=Date.now()+350;
+    /* 放開時還在滑就給慣性；停住才放開的不滑 */
+    var recent=(e.timeStamp||performance.now())-d.lastT<90;
+    startTrayMomentum(document.getElementById(d.trayScroll),recent?d.vel:0);
+    return;
+  }
   if(!d.moved){if(d.scrollDist>10)suppressClickUntil=Date.now()+350;return}
   dragLastX=e.clientX; dragLastY=e.clientY;
   var dropEl=snapTarget(d.kind,e.clientX,e.clientY);
@@ -3801,7 +3968,7 @@ function renderS4Sits(){
   list.forEach(function(i){
     var b=document.createElement("button");
     b.className="sit"+(s4Sit===i?" picked":"");
-    b.innerHTML="<b>狀況題 "+(i+1)+"</b>"+SITS[i].t;
+    b.innerHTML="<b>情境題 "+(i+1)+"</b>"+SITS[i].t;
     b.addEventListener("click",function(){pickS4(i)});
     g.appendChild(b);
   });
@@ -3810,7 +3977,7 @@ function money(n){return n.toLocaleString("zh-Hant-TW")}
 function pickS4(i){
   s4Sit=i; renderS4Sits();
   $("#s4-body").style.display="block";
-  $("#s4-banner").innerHTML="<b>狀況題 "+(i+1)+"</b>　"+SITS[i].t;
+  $("#s4-banner").innerHTML="<b>情境題 "+(i+1)+"</b>　"+SITS[i].t;
   var rows=$("#s4-rows"); rows.innerHTML="";
   CLAIMS.forEach(function(c,idx){
     var a=SITS[i].a[idx], row=document.createElement("div"); row.className="calcrow";
@@ -3974,7 +4141,7 @@ window.setUsageCount=function(n){
     return;
   }
   function reportScope(reg){
-    var pageDir=new URL('./',window.location.href).href;
+    var pageDir=new URL('./',document.baseURI).href;
     if(reg&&reg.scope===pageDir){
       setStatus('離線快取已啟用，沒網路也能玩。');
     }else if(!standalone){
@@ -3992,6 +4159,177 @@ window.setUsageCount=function(n){
           });
       });
   });
+})();
+</script>
+<script>
+"use strict";
+/* 意見回饋（遊戲最下方）：文字＋最多三張截圖（選圖後顯示縮圖、
+   可刪除、自動縮小到長邊 1280px 的 JPEG）。送出優先用 Web Share
+   API 帶附件，讓玩家用郵件 App 寄出；不支援帶附件分享時改用
+   mailto:bms.letter@gmail.com，並提示截圖在郵件裡手動附加。
+   截圖在選圖當下就縮小好，送出時直接分享，保留使用者手勢。 */
+(function(){
+  var MAX=3, MAX_EDGE=1280, TO="bms.letter@gmail.com";
+  var openBtn=document.getElementById("btn-feedback-open");
+  var form=document.getElementById("feedback-form");
+  if(!openBtn||!form)return;
+  var textEl=document.getElementById("fb-text");
+  var addBtn=document.getElementById("btn-fb-add");
+  var fileInput=document.getElementById("fb-files");
+  var thumbsEl=document.getElementById("fb-thumbs");
+  var countEl=document.getElementById("fb-count");
+  var statusEl=document.getElementById("fb-status");
+  var closeBtn=document.getElementById("btn-fb-close");
+  var images=[]; /* {file:File, url:縮圖 object URL} */
+  function setStatus(msg){statusEl.textContent=msg||""}
+  function fmtSize(n){
+    if(n>=1024*1024)return (n/1024/1024).toFixed(1)+" MB";
+    return Math.max(1,Math.round(n/1024))+" KB";
+  }
+  function renderThumbs(){
+    thumbsEl.innerHTML="";
+    images.forEach(function(im,idx){
+      var fig=document.createElement("figure"); fig.className="fb-thumb";
+      var img=document.createElement("img");
+      img.src=im.url; img.alt="已附上的截圖 "+(idx+1);
+      var cap=document.createElement("figcaption");
+      cap.textContent="截圖 "+(idx+1)+" ‧ "+fmtSize(im.file.size);
+      var del=document.createElement("button");
+      del.type="button"; del.className="tbtn fb-del"; del.textContent="刪除這張";
+      del.setAttribute("aria-label","刪除第 "+(idx+1)+" 張截圖");
+      del.addEventListener("click",function(){
+        URL.revokeObjectURL(images[idx].url);
+        images.splice(idx,1); renderThumbs();
+        setStatus("已刪除一張截圖，目前附了 "+images.length+" 張。");
+      });
+      fig.appendChild(img); fig.appendChild(cap); fig.appendChild(del);
+      thumbsEl.appendChild(fig);
+    });
+    countEl.textContent="已附 "+images.length+" / "+MAX+" 張";
+    addBtn.disabled=images.length>=MAX;
+    addBtn.textContent=images.length>=MAX?"已附滿三張":"選擇截圖";
+  }
+  openBtn.addEventListener("click",function(){
+    var willOpen=form.hidden;
+    form.hidden=!willOpen;
+    openBtn.setAttribute("aria-expanded",willOpen?"true":"false");
+    if(willOpen){
+      form.scrollIntoView({behavior:"smooth",block:"start"});
+      setTimeout(function(){textEl.focus({preventScroll:true})},350);
+    }
+  });
+  closeBtn.addEventListener("click",function(){
+    form.hidden=true;
+    openBtn.setAttribute("aria-expanded","false");
+    openBtn.focus();
+    document.getElementById("feedback").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  addBtn.addEventListener("click",function(){fileInput.click()});
+  /* 自動縮小：長邊壓到 1280px、轉 JPEG；解不開的格式（少數
+     HEIC 等）保留原檔，附件照樣寄得出去。 */
+  function shrink(file){
+    return new Promise(function(resolve){
+      var name="screenshot-"+Date.now()+"-"+Math.floor(Math.random()*100000)+".jpg";
+      function done(blob){
+        var f;
+        try{f=new File([blob],name,{type:blob.type||"image/jpeg"})}
+        catch(e){f=blob; try{f.name=name}catch(e2){}}
+        resolve({file:f,url:URL.createObjectURL(blob)});
+      }
+      function keepOriginal(){resolve({file:file,url:URL.createObjectURL(file)})}
+      function draw(src,w,h){
+        if(!w||!h){keepOriginal();return}
+        var scale=Math.min(1,MAX_EDGE/Math.max(w,h));
+        var cv=document.createElement("canvas");
+        cv.width=Math.max(1,Math.round(w*scale));
+        cv.height=Math.max(1,Math.round(h*scale));
+        var ctx=cv.getContext("2d");
+        ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,cv.width,cv.height);
+        ctx.drawImage(src,0,0,cv.width,cv.height);
+        if(src.close)try{src.close()}catch(e){}
+        if(cv.toBlob)cv.toBlob(function(b){if(b)done(b);else keepOriginal()},"image/jpeg",0.82);
+        else keepOriginal();
+      }
+      function viaImg(){
+        var url=URL.createObjectURL(file), img=new Image();
+        img.onload=function(){draw(img,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(url)};
+        img.onerror=function(){URL.revokeObjectURL(url);keepOriginal()};
+        img.src=url;
+      }
+      if(window.createImageBitmap){
+        createImageBitmap(file).then(function(bmp){draw(bmp,bmp.width,bmp.height)}).catch(viaImg);
+      }else viaImg();
+    });
+  }
+  fileInput.addEventListener("change",function(){
+    var files=Array.prototype.slice.call(fileInput.files||[]);
+    fileInput.value="";
+    files=files.filter(function(f){return !f.type||f.type.indexOf("image/")===0});
+    if(!files.length)return;
+    var room=MAX-images.length;
+    if(room<=0){setStatus("最多附三張截圖，已經附滿了。");return}
+    var over=files.length>room;
+    files=files.slice(0,room);
+    addBtn.disabled=true;
+    setStatus("截圖處理中，請稍等……");
+    Promise.all(files.map(shrink)).then(function(done){
+      images=images.concat(done); renderThumbs();
+      setStatus(over
+        ?"最多三張，多選的沒有加入。目前附了 "+images.length+" 張。"
+        :"已附上 "+images.length+" 張截圖，送出前可以刪除。");
+    }).catch(function(){
+      renderThumbs();
+      setStatus("截圖處理失敗，請再選一次。");
+    });
+  });
+  function mailtoFallback(subject,text){
+    var body=text||"（沒有填文字，意見在截圖裡）";
+    if(images.length)
+      body+="\n\n（我有 "+images.length+" 張截圖，請在這封郵件裡手動附加截圖再寄出。）";
+    setStatus(images.length
+      ?"已開啟郵件 App：截圖請在郵件裡手動附加，確認後再寄出。"
+      :"已開啟郵件 App，確認內容後再寄出。");
+    var a=document.createElement("a");
+    a.href="mailto:"+TO+"?subject="+encodeURIComponent(subject)+
+      "&body="+encodeURIComponent(body);
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var text=textEl.value.trim();
+    if(!text&&!images.length){
+      setStatus("請先寫一點意見，或附上一張截圖，再送出。");
+      textEl.focus(); return;
+    }
+    var subject="你的權利・我來守護 意見回饋";
+    var files=images.map(function(im){return im.file});
+    if(navigator.share){
+      var canFiles=false;
+      if(files.length&&navigator.canShare){
+        try{canFiles=!!navigator.canShare({files:files})}catch(err){canFiles=false}
+      }
+      if(!files.length||canFiles){
+        var body="收件人："+TO+"\n\n意見內容：\n"+(text||"（沒有填文字，意見在截圖裡）")+
+          (files.length?"\n\n附上截圖 "+files.length+" 張。":"");
+        var shareData={title:subject,text:body};
+        if(canFiles)shareData.files=files;
+        setStatus(files.length
+          ?"請在分享選單選郵件 App，收件人填 "+TO+"，截圖已經附上了。"
+          :"請在分享選單選郵件 App，收件人填 "+TO+"。");
+        navigator.share(shareData).then(function(){
+          setStatus("謝謝你的意見！如果郵件還沒寄出，請在郵件 App 裡確認收件人是 "+TO+" 再寄出。");
+        }).catch(function(err){
+          if(err&&err.name==="AbortError"){
+            setStatus("已取消送出，你的意見還在這裡，可以修改後再送。"); return;
+          }
+          mailtoFallback(subject,text);
+        });
+        return;
+      }
+    }
+    mailtoFallback(subject,text);
+  });
+  renderThumbs();
 })();
 </script>
 </body>
