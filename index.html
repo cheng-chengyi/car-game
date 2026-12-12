@@ -2801,7 +2801,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.32</div>
+  <div class="app-version" id="appVersion">v1.33</div>
 </section>
 
 </div>
@@ -4810,7 +4810,10 @@ window.setUsageCount=function(n){
      （v1.26：「↻ 有新版本 v1.26，點我更新」），
      不自動重載、不打斷遊戲中玩家；使用者按一下才啟用新版並重新載入。
      偵測方式（v1.28）：版本檢查永遠執行，不只當備援——載入時與回到
-     前景時抓最新 index.html 比對版號，不同就跳提示列帶版號；
+     前景時抓 version.txt 小檔比對版號，不同就跳提示列帶版號；
+     （v1.33：改抓 version.txt，不再抓整份 index.html 解析——實測提示列
+     有跳但版號沒補上；小檔加時間參數避快取，抓不到會自動重試，
+     提示列一定要顯示「↻ 有新版本 vX.XX，點我更新」。）
      不依賴 service worker 的 waiting（手機／平板實測 waiting 沒跳）。
      SW 的 updatefound／waiting／controllerchange 只當額外觸發。 */
   var updateBar=document.getElementById('update-bar');
@@ -4829,16 +4832,37 @@ window.setUsageCount=function(n){
     latestVersion=v;
     if(updateBar&&!updateClicked) updateBar.textContent='↻ 有新版本 '+v+'，點我更新';
   }
-  /* 抓最新 index.html 讀版號：SW 偵測到新版時本身不帶版號，靠這支補上；
-     抓不到（離線等）就維持「↻ 有新版本，點我更新」不帶版號。 */
+  /* 抓 version.txt 小檔讀最新版號（v1.33）：內容只有一行版號（例如 v1.33），
+     加時間參數避快取、cache:'no-store' 強制抓網路最新版。
+     先抓根目錄 version.txt（GitHub Pages 部署），抓不到再退回
+     assets/version.txt（Muse 預覽只供 index.html 與 assets/）。
+     cb(v)：抓到版號字串；都抓不到 cb('')。 */
+  function fetchVersionFile(cb){
+    var paths=['version.txt','data:text/plain;base64,djEuMzMK'];
+    var i=0;
+    (function next(){
+      if(i>=paths.length){ cb(''); return; }
+      fetch(paths[i++]+'?_v='+Date.now(),{cache:'no-store',credentials:'same-origin'}).then(function(res){
+        return res.ok?res.text():'';
+      }).then(function(txt){
+        var m=(txt||'').match(/v\d+\.\d+/);
+        if(m) cb(m[0]); else next();
+      }).catch(next);
+    })();
+  }
+  /* SW 偵測到新版時本身不帶版號，靠這支補上提示列的版號；
+     抓不到（離線等）每 5 秒自動重試，最多 12 次（約 1 分鐘），
+     確保提示列顯示「↻ 有新版本 vX.XX，點我更新」帶版次。 */
+  var versionFetchRetries=0;
   function fetchLatestVersion(){
     if(latestVersion) return;
-    fetch('index.html?_v='+Date.now(),{cache:'no-store'}).then(function(res){
-      return res.ok?res.text():'';
-    }).then(function(html){
-      var m=html.match(/id="appVersion">\s*(v\d+\.\d+)\s*</);
-      if(m&&m[1]!==currentVersion()) setUpdateBarVersion(m[1]);
-    }).catch(function(){});
+    fetchVersionFile(function(v){
+      if(v&&v!==currentVersion()){ setUpdateBarVersion(v); return; }
+      if(!latestVersion&&versionFetchRetries<12){
+        versionFetchRetries++;
+        setTimeout(fetchLatestVersion,5000);
+      }
+    });
   }
   function reloadForUpdate(){
     if(reloadingForUpdate) return;
@@ -4884,8 +4908,9 @@ window.setUsageCount=function(n){
     if(document.readyState==='complete') showTestBar();
     else window.addEventListener('load',showTestBar);
   }
-  /* 版本檢查（v1.28 起永遠執行，不只當備援）：抓最新 index.html
-     比對版號，不同就顯示提示列並帶上新版號。載入時檢查一次，
+  /* 版本檢查（v1.28 起永遠執行，不只當備援）：抓 version.txt 小檔
+     比對版號（v1.33 改抓小檔加時間參數避快取），不同就顯示提示列
+     並帶上新版號。載入時檢查一次，
      回到前景時再檢查（visibilitychange＋pageshow＋focus，
      手機／平板 PWA 回前景不一定只觸發其中一種），
      開著不回前景也每 60 秒定時檢查一次（v1.32：iPad 開著沒跳
@@ -4901,12 +4926,10 @@ window.setUsageCount=function(n){
     if(!/^v\d+\.\d+$/.test(cur)) return;
     lastVersionCheck=now;
     versionCheckInFlight=true;
-    fetch('index.html?_v='+now,{cache:'no-store',credentials:'same-origin'}).then(function(res){
-      return res.ok?res.text():'';
-    }).then(function(html){
-      var m=html.match(/id="appVersion">\s*(v\d+\.\d+)\s*</);
-      if(m&&m[1]!==cur) showUpdateBar(null,m[1]);
-    }).catch(function(){}).then(function(){ versionCheckInFlight=false; });
+    fetchVersionFile(function(v){
+      versionCheckInFlight=false;
+      if(v&&v!==cur) showUpdateBar(null,v);
+    });
   }
   function startVersionCheck(){
     if(versionCheckStarted) return;
