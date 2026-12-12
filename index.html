@@ -1650,6 +1650,35 @@ img,svg{-webkit-user-drag:none}
   .s3-play{height:min(calc(100dvh - var(--hud-h,64px) - var(--s3-banner-h,118px) - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 24px),520px);
     min-height:420px}
 }
+/* ============================================================
+   首頁主標題醒目化（2026-12-12 玩家反映「你的權利 ‧ 我來守護」
+   這 8 個字太不明顯）：原本白字直接壓在淺藍背景上，只靠
+   2.5px 硬陰影，幾乎看不見。改成深藍底襯的貼紙橫幅：
+   字體加大（桌機 44→68px、手機約 26→32px）、900 粗體，
+   「你的權利」白字、「我來守護」黃字壓在深藍底上對比拉滿，
+   粉紅硬陰影讓整條橫幅從淺色背景跳出來。陰影與描邊都是
+   銳利硬邊、不用發光柔影，字邊不糊。hero-cap 左右內距
+   收窄，讓加大後的標題在小手機上仍一行完整顯示、不溢出。
+   其他版面不動。
+   ============================================================ */
+.hero-cap{padding-left:8px;padding-right:8px}
+.hero-cap h1{
+  display:block;width:fit-content;max-width:100%;
+  margin:4px auto 16px;padding:.2em .42em .26em;
+  font-size:clamp(26px,8.2vw,68px);font-weight:900;line-height:1.25;
+  letter-spacing:.02em;white-space:nowrap;color:#fff;
+  background:#26264f;border:4px solid #26264f;border-radius:22px;
+  box-shadow:7px 7px 0 #ff5d9e;
+  text-shadow:3px 3px 0 rgba(0,0,0,.45);
+}
+.hero-cap h1 .t1{color:#fff;text-shadow:3px 3px 0 rgba(0,0,0,.45)}
+.hero-cap h1 .t2{color:#ffd93c;text-shadow:3px 3px 0 rgba(0,0,0,.45)}
+@media (prefers-color-scheme: dark){
+  .hero-cap h1{background:#2e2e63;border-color:#ffd93c;
+    box-shadow:7px 7px 0 #ff5d9e;text-shadow:3px 3px 0 rgba(0,0,0,.55)}
+  .hero-cap h1 .t1{color:#fff;text-shadow:3px 3px 0 rgba(0,0,0,.55)}
+  .hero-cap h1 .t2{color:#ffd93c;text-shadow:3px 3px 0 rgba(0,0,0,.55)}
+}
 </style>
 </head>
 <body>
