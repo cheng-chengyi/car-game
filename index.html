@@ -2434,8 +2434,6 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     <p class="quad-explain"><span class="ln"><span class="ql">左邊是對方：</span><span class="nb">車外的人</span><span class="nb">（對方駕駛、乘客、行人）、</span><span class="nb">別人的車</span><span class="nb">（對方車輛和財物）。</span></span><span class="ln"><span class="qr">右邊是自己：</span><span class="nb">車內的人</span><span class="nb">（自己駕駛和乘客）、</span><span class="nb">自己的車。</span></span><span class="ln"><span class="nb">人受傷就是衍生後續費用，</span><span class="nb">財物損失就歸類財損，</span><span class="nb">牌卡要擺對位置。</span></span></p>
   </div>
 
-  <p style="text-align:center;color:var(--ink-soft);font-size:17px;margin:16px 0 0"><span class="nb">免註冊、免登入。</span><span class="nb">進每一關前，</span><span class="nb">再選挑戰或練習模式。</span></p>
-
   <!-- 累計使用人數（真計數）：首頁載入時向計數服務讀取，每台裝置只算一人；
        讀取完成前與失敗時顯示「—」，不顯示假數字。 -->
   <div class="usage-counter" id="usage-counter" role="img" aria-label="累計使用人數讀取中">
@@ -2876,7 +2874,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.47</div>
+  <div class="app-version" id="appVersion">v1.48</div>
 </section>
 
 </div>
@@ -5150,7 +5148,7 @@ window.setUsageCount=function(n){
      assets/version.txt（Muse 預覽只供 index.html 與 assets/）。
      cb(v)：抓到版號字串；都抓不到 cb('')。 */
   function fetchVersionFile(cb){
-    var paths=['version.txt','data:text/plain;base64,djEuNDYK'];
+    var paths=['version.txt','data:text/plain;base64,djEuNDgK'];
     var i=0;
     (function next(){
       if(i>=paths.length){ cb(''); return; }
