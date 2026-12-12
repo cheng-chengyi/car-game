@@ -1656,6 +1656,45 @@ img,svg{-webkit-user-drag:none}
   .hero-slogan{gap:10px;padding:12px 14px}
   .hero-slogan svg{width:50px}
 }
+/* ============================================================
+   HUD 標題放大（2026-12-12 玩家附照片：黃色標題列裡的
+   「你的權利 ‧ 我來守護」太小，要求放大放大）
+   手機／平板／桌面全部明顯加大，標題列高度配合增加
+   （--hud-h 由 JS 實測同步，遊戲區黏性定位自動跟上）。
+   不擠壓分數按鈕：手機標題獨立一行置中大字、分數按鈕
+   在下一行；平板與中型桌面改兩行（第一行標題＋工具鈕、
+   第二行五顆分數按鈕置中）；只有夠寬的桌面才維持一行。
+   字體維持向量字＋硬陰影，不加模糊光暈，邊緣銳利。
+   ============================================================ */
+.hud-title{line-height:1.15;letter-spacing:.02em}
+@media(max-width:640px){
+  .hud-in{padding:12px 12px 10px;row-gap:8px}
+  .hud .hud-title{flex:0 0 100%;text-align:center;
+    font-size:clamp(25px,7.4vw,29px)}
+  .hud.collapsed .hud-in{padding-top:12px;padding-bottom:10px}
+  .hud.collapsed .hud-mini{margin-left:0}
+  .hud.collapsed .hud-tools{margin-left:auto}
+}
+@media(min-width:641px) and (max-width:1359px){
+  .hud-in{padding:14px 18px;column-gap:14px;row-gap:10px;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"title tools" "chips chips"}
+  .hud-title{font-size:clamp(27px,4vw,34px)}
+  .hud-chips{justify-content:center}
+  .hud.collapsed .hud-in{padding-top:12px;padding-bottom:12px;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"title tools" "mini mini"}
+  .hud.collapsed .hud-mini{justify-self:center}
+}
+@media(min-width:1024px) and (max-width:1359px){
+  .hud.collapsed .hud-in{grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);
+    grid-template-areas:"title mini tools"}
+}
+@media(min-width:1360px){
+  .hud-in{padding:16px 22px}
+  .hud-title{font-size:34px}
+  .hud.collapsed .hud-in{padding-top:13px;padding-bottom:13px}
+}
 </style>
 </head>
 <body>
