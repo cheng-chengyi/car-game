@@ -2266,6 +2266,22 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
 @media(max-width:380px){
   .s2-play{min-height:720px}
 }
+/* v1.70：訂閱鄭正一保險實務電子報。計分卡下方訂閱區塊＋
+   首頁底部意見回饋旁「訂閱電子報」按鈕，開同一個訂閱視窗
+   （沿用 xmodal 卡片與意見回饋表單樣式）。訂閱鈕用黃色，
+   跟藍色意見回饋鈕分開，一眼看得出是兩件事。 */
+.news-block{max-width:760px;margin:22px auto 0;text-align:center}
+.news-block h2{font-size:clamp(20px,5vw,24px);margin:0 0 14px}
+.news-open{background:#ffd93c;color:#26264f}
+.news-block-btn{font-size:20px;font-weight:900;padding:14px 38px;min-height:56px}
+.feedback-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.feedback-btns .tbtn{flex:1 1 210px;max-width:340px}
+#news-modal{z-index:270;padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#news-modal .xcard{border-top-color:#ffd93c;max-width:480px;max-height:calc(100dvh - 72px);overflow-y:auto;text-align:left}
+#news-title{color:var(--ink);font-size:22px;text-align:center}
+.news-agree{display:flex;gap:12px;align-items:flex-start;margin-top:18px;font-size:17px;font-weight:800;line-height:1.65;cursor:pointer}
+.news-agree input{flex:0 0 auto;width:26px;height:26px;margin:2px 0 0;accent-color:var(--teal-deep)}
+.news-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 </style>
 </head>
 <body>
@@ -2338,6 +2354,26 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     <button class="modebtn" id="mode-pick-practice" type="button">練習模式<small><span class="nb">也顯示倒數 ‧</span><span class="nb">時間到只提醒、不計算分數 ‧</span><span class="nb">繼續慢慢想、慢慢放牌卡</span></small></button>
   </div>
   <button class="tbtn mode-cancel" id="mode-cancel" type="button">取消</button>
+</div></div>
+
+<!-- 訂閱電子報視窗（v1.70）：計分卡下方訂閱區塊與首頁底部
+     「訂閱電子報」按鈕共用同一個視窗。Email 必填、稱呼選填
+     （最多 30 字）、同意勾選必勾，hp 是防機器人隱藏欄位。 -->
+<div class="xmodal" id="news-modal" role="dialog" aria-modal="true" aria-labelledby="news-title"><div class="xcard">
+  <h3 id="news-title"><span class="nb">訂閱鄭正一</span><span class="nb">保險實務電子報</span></h3>
+  <form id="news-form" novalidate>
+    <label class="fb-label" for="news-email">Email（必填）</label>
+    <input class="fb-text fb-input" id="news-email" type="email" inputmode="email" autocomplete="email" placeholder="例：name@example.com" />
+    <label class="fb-label" for="news-name">稱呼（選填，最多 30 字）</label>
+    <input class="fb-text fb-input" id="news-name" type="text" maxlength="30" autocomplete="name" placeholder="例：小明" />
+    <input class="news-hp" id="news-hp" name="hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <label class="news-agree" for="news-agree"><input id="news-agree" type="checkbox" aria-label="我同意收到電子報，可隨時一鍵取消訂閱" /><span>我同意收到電子報，可隨時一鍵取消訂閱</span></label>
+    <p class="fb-status" id="news-status" aria-live="polite"></p>
+    <div class="modal-actions">
+      <button class="tbtn primary" id="btn-news-send" type="submit">送出訂閱</button>
+      <button class="tbtn" id="btn-news-close" type="button">取消</button>
+    </div>
+  </form>
 </div></div>
 
 <div class="wrap">
@@ -2759,6 +2795,10 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     <p style="font-weight:900;font-size:17px;margin:6px 0 0" id="final-stars-line"></p>
     <p style="font-weight:900;font-size:17px;margin:4px 0 0" id="final-cheer"></p>
   </div>
+  <div class="cardbox news-block">
+    <h2><span class="nb">訂閱鄭正一</span><span class="nb">保險實務電子報</span></h2>
+    <button class="tbtn news-open news-block-btn" type="button">訂閱電子報</button>
+  </div>
   <div class="s4-unlock-banner" id="s4-unlock-banner">★ 第四關已解鎖 ★</div>
   <div class="btnrow">
     <button class="bigbtn s4-final s4-locked" id="btn-to-s4"><span class="nb">🔒 獎勵關 ‧</span> <span class="nb">第四關 ‧ 賠償試算</span><small><span class="nb">完成第一關、第二關，</span><span class="nb">和第三關任一回合就解鎖</span></small></button>
@@ -2858,7 +2898,10 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
 
 <!-- ============ 意見回饋（遊戲最下方，每一關都看得到） ============ -->
 <section class="cardbox feedback" id="feedback" aria-label="意見回饋">
-  <button class="tbtn primary feedback-open" id="btn-feedback-open" type="button" aria-expanded="false" aria-controls="feedback-form">意見回饋</button>
+  <div class="feedback-btns">
+    <button class="tbtn primary feedback-open" id="btn-feedback-open" type="button" aria-expanded="false" aria-controls="feedback-form">意見回饋</button>
+    <button class="tbtn news-open feedback-open" type="button">訂閱電子報</button>
+  </div>
   <p class="feedback-intro"><span class="nb">遊戲的時候有遇到問題、看不懂，</span><span class="nb">或想到更好的遊戲方法，</span><span class="nb">都可以告訴給我們。</span><span class="nb">也可以附上截圖，</span><span class="nb">最多 3 張。</span><span class="nb">管理團隊感謝您的回饋。</span></p>
   <form class="feedback-form" id="feedback-form" novalidate hidden>
     <label class="fb-label" for="fb-text">意見內容（最多 2,000 字）</label>
@@ -2878,7 +2921,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.69</div>
+  <div class="app-version" id="appVersion">v1.70</div>
 </section>
 
 </div>
@@ -5527,6 +5570,107 @@ window.setUsageCount=function(n){
     });
   });
   renderThumbs();
+})();
+</script>
+<script>
+"use strict";
+/* 訂閱鄭正一保險實務電子報（v1.70）：計分卡下方訂閱區塊與
+   首頁底部「訂閱電子報」按鈕開同一個視窗。POST JSON
+   {email,name,agree:true,src:"game",hp:""} 到鄭正一的伺服器
+   /calc/news/subscribe（hp 隱藏欄位原樣送出，真人是空字串）。
+   雙重確認訂閱：伺服器寄確認信，按「確認訂閱」才開始收到。
+   回 {ok:true} 顯示確認信已寄出；回 {ok:true,already:true}
+   顯示已經訂閱過了；回 error 把 error 文字直接顯示。
+   送失敗只在視窗裡提示，不影響遊戲；視窗開著時先暫停
+   倒數，關掉接著跑。 */
+(function(){
+  var ENDPOINT="https://car-calc-auth.bms-cheng.workers.dev/calc/news/subscribe";
+  var modal=document.getElementById("news-modal");
+  var form=document.getElementById("news-form");
+  if(!modal||!form)return;
+  var emailEl=document.getElementById("news-email");
+  var nameEl=document.getElementById("news-name");
+  var hpEl=document.getElementById("news-hp");
+  var agreeEl=document.getElementById("news-agree");
+  var statusEl=document.getElementById("news-status");
+  var sendBtn=document.getElementById("btn-news-send");
+  var closeBtn=document.getElementById("btn-news-close");
+  var sending=false, lastOpener=null;
+  function setStatus(msg,kind){
+    statusEl.textContent=msg||"";
+    statusEl.className="fb-status"+(kind?" "+kind:"");
+  }
+  function openNews(opener){
+    lastOpener=opener||null;
+    if(window.pauseAllTimers)window.pauseAllTimers();
+    modal.classList.add("on");
+    setTimeout(function(){emailEl.focus({preventScroll:true})},60);
+  }
+  function closeNews(){
+    modal.classList.remove("on");
+    if(window.resumePausedTimers)window.resumePausedTimers();
+    if(lastOpener)lastOpener.focus();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".news-open"),function(btn){
+    btn.addEventListener("click",function(){openNews(btn)});
+  });
+  closeBtn.addEventListener("click",closeNews);
+  modal.addEventListener("click",function(e){if(e.target===modal)closeNews()});
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&modal.classList.contains("on"))closeNews();
+  });
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    if(sending)return;
+    var email=emailEl.value.trim();
+    if(!email){
+      setStatus("請先填 Email，再送出訂閱。","err");
+      emailEl.focus(); return;
+    }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      setStatus("這不是 Email 格式，請改正確再送出。","err");
+      emailEl.focus(); return;
+    }
+    if(!agreeEl.checked){
+      setStatus("請先勾選「我同意收到電子報，可隨時一鍵取消訂閱」。","err");
+      agreeEl.focus(); return;
+    }
+    var payload={
+      email:email,
+      name:nameEl.value.trim().slice(0,30),
+      agree:true,
+      src:"game",
+      hp:hpEl.value
+    };
+    sending=true;
+    sendBtn.disabled=true;
+    sendBtn.textContent="送出中…";
+    setStatus("送出中…");
+    fetch(ENDPOINT,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    }).then(function(res){
+      return res.json().catch(function(){return null}).then(function(json){
+        if(json&&json.ok===true&&json.already===true){
+          setStatus("這個 Email 已經訂閱過了，謝謝","ok");
+        }else if(json&&json.ok===true){
+          setStatus("確認信已寄出，請到信箱按『確認訂閱』才會開始收到電子報（3 天內有效）","ok");
+        }else if(json&&json.error){
+          /* 伺服器回傳的 error 文字直接顯示 */
+          setStatus(String(json.error),"err");
+        }else{
+          setStatus("送出失敗，請稍後再試一次。","err");
+        }
+      });
+    }).catch(function(){
+      setStatus("送出失敗，請稍後再試一次。","err");
+    }).then(function(){
+      sending=false;
+      sendBtn.disabled=false;
+      sendBtn.textContent="送出訂閱";
+    });
+  });
 })();
 </script>
 </body>
