@@ -900,6 +900,8 @@ input[type=range]{accent-color:#ff5d9e}
    「專利證書」標題，點一下才展開 4 張證書圖＋證書號、名稱、
    有效期間。點證書圖會跳出放大檢視，方便看清證書內容。
    ============================================================ */
+.origin-story a{font-weight:900;color:var(--teal-deep);text-decoration:underline;text-underline-offset:3px}
+@media (prefers-color-scheme: dark){.origin-story a{color:#5fd3e8}}
 details.patentbox{margin-top:16px;background:var(--card);border:3px solid #26264f;border-radius:24px;
   box-shadow:var(--shadow);padding:6px 20px 18px}
 @media (prefers-color-scheme: dark){details.patentbox{border-color:#f5f3ff}}
@@ -2477,6 +2479,14 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     </div>
     <p class="skip-note"><span class="nb"><b>跳關不計分</b>，</span><span class="nb">總分只算玩過的關卡。</span></p>
   </div>
+  <!-- 車險桌遊的由來（v1.45）：專利證書前，短文交代紙本版來歷與部落格連結 -->
+  <div class="cardbox origin-story">
+    <h2>車險桌遊的由來</h2>
+    <p style="margin:0"><span class="nb">這套桌遊是鄭正一設計的，</span><span class="nb">學習型、也是銷售型桌遊。</span><span class="nb">2017 年推出實體版，</span><span class="nb">已申請發明專利及新型專利，</span><span class="nb">實體版已銷售完畢。</span></p>
+    <p style="margin:10px 0 0"><span class="nb">玩的時候學三件事：</span><span class="nb">汽車保險種類、</span><span class="nb">車禍處理文件、</span><span class="nb">賠償請求範圍。</span><span class="nb">藉由遊戲說明車險、</span><span class="nb">比對客戶保單、</span><span class="nb">補上不足的保障。</span></p>
+    <p style="margin:10px 0 0"><span class="nb">現在做成線上版，</span><span class="nb">隨時都能玩。</span><span class="nb">當年的介紹還在部落格：</span><a href="https://www.bestmethod.com.tw/2017/11/11121.html" target="_blank" rel="noopener"><span class="nb">看部落格文章 ↗</span></a></p>
+  </div>
+
   <details class="patentbox" id="patentbox">
     <summary><span class="nb">專利證書｜</span><span class="nb">發明專利 · 新型專利，</span><span class="nb">共 4 張</span><span class="pat-hint pat-hint-closed">點一下展開</span><span class="pat-hint pat-hint-open">點證書圖可放大</span><span class="pat-arrow" aria-hidden="true">▼</span></summary>
     <div class="patent-grid">
@@ -2866,7 +2876,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.44</div>
+  <div class="app-version" id="appVersion">v1.46</div>
 </section>
 
 </div>
@@ -5140,7 +5150,7 @@ window.setUsageCount=function(n){
      assets/version.txt（Muse 預覽只供 index.html 與 assets/）。
      cb(v)：抓到版號字串；都抓不到 cb('')。 */
   function fetchVersionFile(cb){
-    var paths=['version.txt','data:text/plain;base64,djEuNDQK'];
+    var paths=['version.txt','data:text/plain;base64,djEuNDYK'];
     var i=0;
     (function next(){
       if(i>=paths.length){ cb(''); return; }
