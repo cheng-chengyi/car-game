@@ -787,7 +787,8 @@ input[type=range]{accent-color:#ff5d9e}
    v1.81：四張圖斜鋪浮水印一張只要三行（由原圖重燒，透明度與右下角署名不變）。
    v1.82：v1.81 仍有第四行殘段；改為每張確實只有三行完整斜字
    （置於圖高 1/4、1/2、3/4，上下不留殘段），透明度與右下角署名不變。
-   v1.83：版權行移到首頁最後一行（意見回饋與版本號之後，全站只留一行）。 */
+   v1.83：版權行移到首頁最後一行（意見回饋與版本號之後，全站只留一行）。
+   v1.84：版次旁加「改版說明」，點開只列重大改版。 */
 .proc-route{max-width:960px;margin:16px auto 0;background:#fff;border:3px solid var(--purple-line);
   border-radius:24px;padding:14px;box-shadow:var(--shadow)}
 .proc-fig{position:relative;overflow:hidden;border-radius:14px;background:#fff;margin:0}
@@ -1941,6 +1942,19 @@ details.fold>summary:after{font-size:19px}
 .feedback p.feedback-intro{margin:14px auto 0} /* v1.38：意見回饋按鍵移到說明文字上方 */
 .feedback-open{font-size:20px;font-weight:900;padding:14px 38px;min-height:56px}
 .app-version{font-size:17px;font-weight:800;color:var(--ink-soft);margin-top:14px}
+/* v1.84：版次旁「改版說明」，點開只列重大改版（小修小改不列） */
+.version-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.version-row .app-version{margin-top:0}
+.changelog-btn{font-size:17px;font-weight:900;padding:8px 18px;min-height:44px;border-radius:999px;border:2px solid var(--teal);background:var(--card);color:var(--teal-deep)}
+@media (prefers-color-scheme: dark){.changelog-btn{color:#7fd4e6}}
+.changelog-btn:focus-visible{outline:3px solid #ffd93c;outline-offset:2px}
+.changelog{max-width:640px;margin:14px auto 0;text-align:left;background:var(--score-bg);border:1.5px solid var(--line);border-radius:16px;padding:14px 18px}
+.changelog[hidden]{display:none}
+.changelog h3{margin:0 0 8px;font-size:18px}
+.changelog ul{margin:0;padding-left:20px}
+.changelog li{font-size:17px;line-height:1.75;margin:4px 0}
+.changelog li b{color:var(--teal-deep);white-space:nowrap}
+@media (prefers-color-scheme: dark){.changelog li b{color:#7fd4e6}}
 .feedback-form{margin-top:18px;text-align:left}
 .feedback-form[hidden]{display:none}
 .fb-label{display:block;font-size:18px;font-weight:900;margin:16px 0 8px}
@@ -2964,7 +2978,26 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.83</div>
+  <!-- v1.84：版次旁加「改版說明」，只列重大改版；版號文字保持純版號供更新檢查讀取 -->
+  <div class="version-row">
+    <div class="app-version" id="appVersion">v1.84</div>
+    <button class="changelog-btn" id="btn-changelog" type="button" aria-expanded="false" aria-controls="changelog">改版說明 ▾</button>
+  </div>
+  <div class="changelog" id="changelog" hidden>
+    <h3>改版說明（只列重大改版）</h3>
+    <ul>
+      <li><b>v1.84</b>　首頁版次旁新增「改版說明」，只列重大改版。</li>
+      <li><b>v1.76–v1.80</b>　新增四張程序圖：首頁「車禍處理釐清事項」，第二關「車禍處理程序」「刑事訴訟程序」「刑事訴訟」，點開看完整程序。</li>
+      <li><b>v1.70</b>　新增訂閱「鄭正一保險實務電子報」入口。</li>
+      <li><b>v1.62</b>　第四關解鎖放寬：完成第一關、第二關和第三關任一回合，就能進入賠償試算。</li>
+      <li><b>v1.45</b>　首頁新增「車險桌遊的由來」。</li>
+      <li><b>v1.43–v1.44</b>　每一關進關前先選挑戰或練習模式，每一關都有「直接看答案」。</li>
+      <li><b>v1.39–v1.42</b>　挑戰與練習都倒數計時；時間到可選重新再來一次或直接看答案，練習模式不計分、可繼續慢慢想。</li>
+      <li><b>v1.25</b>　新增新版本提示：有新版時畫面最上方會提醒，點一下更新。</li>
+      <li><b>v1.24</b>　新增「換人遊戲・資料清空」，第四關改為解鎖後才能進入。</li>
+      <li><b>v1.12</b>　三關改為滿分 100 分：第一關 24 分、第二關 16 分、第三關 60 分。</li>
+    </ul>
+  </div>
 </section>
 
 <!-- v1.83：版權行移到首頁最後一行（意見回饋與版本號之後） -->
@@ -5253,7 +5286,7 @@ window.setUsageCount=function(n){
      assets/version.txt（Muse 預覽只供 index.html 與 assets/）。
      cb(v)：抓到版號字串；都抓不到 cb('')。 */
   function fetchVersionFile(cb){
-    var paths=['version.txt','data:text/plain;base64,djEuODMK'];
+    var paths=['version.txt','data:text/plain;base64,djEuODQK'];
     var i=0;
     (function next(){
       if(i>=paths.length){ cb(''); return; }
@@ -5439,6 +5472,17 @@ window.setUsageCount=function(n){
   var closeBtn=document.getElementById("btn-fb-close");
   var sendBtn=document.getElementById("btn-fb-send");
   var sending=false;
+  /* v1.84：版次旁「改版說明」展開／收起 */
+  var changelogBtn=document.getElementById("btn-changelog");
+  var changelog=document.getElementById("changelog");
+  if(changelogBtn&&changelog){
+    changelogBtn.addEventListener("click",function(){
+      var open=changelog.hidden;
+      changelog.hidden=!open;
+      changelogBtn.setAttribute("aria-expanded",open?"true":"false");
+      changelogBtn.textContent=open?"改版說明 ▴":"改版說明 ▾";
+    });
+  }
   var images=[]; /* {dataUrl:JPEG data URL, size:解碼後 bytes} */
   function updateTextCount(){
     if(textCountEl)textCountEl.textContent=textEl.value.length+" / 2,000 字";
