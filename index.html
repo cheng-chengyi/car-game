@@ -786,7 +786,8 @@ input[type=range]{accent-color:#ff5d9e}
    同樣縮合（預設收起）＋提醒，浮水印同樣淡（約 9%＋右下角署名）。
    v1.81：四張圖斜鋪浮水印一張只要三行（由原圖重燒，透明度與右下角署名不變）。
    v1.82：v1.81 仍有第四行殘段；改為每張確實只有三行完整斜字
-   （置於圖高 1/4、1/2、3/4，上下不留殘段），透明度與右下角署名不變。 */
+   （置於圖高 1/4、1/2、3/4，上下不留殘段），透明度與右下角署名不變。
+   v1.83：版權行移到首頁最後一行（意見回饋與版本號之後，全站只留一行）。 */
 .proc-route{max-width:960px;margin:16px auto 0;background:#fff;border:3px solid var(--purple-line);
   border-radius:24px;padding:14px;box-shadow:var(--shadow)}
 .proc-fig{position:relative;overflow:hidden;border-radius:14px;background:#fff;margin:0}
@@ -2582,7 +2583,6 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     <p style="font-size:17px;color:var(--ink-soft);margin:12px 0 0"><span class="nb">點任一張證書可以放大。</span></p>
   </details>
 
-  <p class="foot"><span class="nb">© 鄭正一</span><span class="nb">（<a href="http://www.bestmethod.com.tw" target="_blank" rel="noopener">bestmethod.com.tw</a>）</span><span class="nb">版權所有，</span><span class="nb">未經授權不得重製、</span><span class="nb">改作或散布。</span></p>
 </section>
 
 <!-- ============ STAGE 1 ============ -->
@@ -2866,7 +2866,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   <div class="btnrow">
     <button class="bigbtn" id="btn-again"><span class="nb">重新再來一次 ‧</span> <span class="nb">從第一關開始</span></button>
   </div>
-  <p class="foot"><span class="nb">適合 10 歲以上，</span><span class="nb">自己闖三關。</span><br /><span class="nb">© 鄭正一</span><span class="nb">（<a href="http://www.bestmethod.com.tw" target="_blank" rel="noopener">bestmethod.com.tw</a>）</span><span class="nb">版權所有，</span><span class="nb">未經授權不得重製、</span><span class="nb">改作或散布。</span></p>
+  <p class="foot"><span class="nb">適合 10 歲以上，</span><span class="nb">自己闖三關。</span></p>
 </section>
 
 <!-- ============ STAGE 4 (BONUS) ============ -->
@@ -2937,7 +2937,6 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn primary" id="btn-s4-back">回計分卡</button>
     </div>
   </div>
-  <p class="foot"><span class="nb">© 鄭正一</span><span class="nb">（<a href="http://www.bestmethod.com.tw" target="_blank" rel="noopener">bestmethod.com.tw</a>）</span><span class="nb">版權所有，</span><span class="nb">未經授權不得重製、</span><span class="nb">改作或散布。</span></p>
 </section>
 
 <!-- ============ 意見回饋（遊戲最下方，每一關都看得到） ============ -->
@@ -2965,8 +2964,11 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.82</div>
+  <div class="app-version" id="appVersion">v1.83</div>
 </section>
+
+<!-- v1.83：版權行移到首頁最後一行（意見回饋與版本號之後） -->
+<p class="foot"><span class="nb">© 鄭正一</span><span class="nb">（<a href="http://www.bestmethod.com.tw" target="_blank" rel="noopener">bestmethod.com.tw</a>）</span><span class="nb">版權所有，</span><span class="nb">未經授權不得重製、</span><span class="nb">改作或散布。</span></p>
 
 </div>
 
@@ -5251,7 +5253,7 @@ window.setUsageCount=function(n){
      assets/version.txt（Muse 預覽只供 index.html 與 assets/）。
      cb(v)：抓到版號字串；都抓不到 cb('')。 */
   function fetchVersionFile(cb){
-    var paths=['version.txt','data:text/plain;base64,djEuODIK'];
+    var paths=['version.txt','data:text/plain;base64,djEuODMK'];
     var i=0;
     (function next(){
       if(i>=paths.length){ cb(''); return; }
