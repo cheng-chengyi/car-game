@@ -794,7 +794,10 @@ input[type=range]{accent-color:#ff5d9e}
    使用方法「不想放牌卡了」。
    v1.87：修第一關張數漏洞：剩 0 張的險種牌卡不能再選、不能再拖，
    同一險種放進方格的張數不能超過它的總張數（點選與拖放都擋）。
-   v1.88：第一、二、三關操作說明「就是選好了」三處改「就是表示選好了。」 */
+   v1.88：第一、二、三關操作說明「就是選好了」三處改「就是表示選好了。」
+   v1.89：拿掉多餘按鈕：第一、二關上方「全部拿回來」與重複的
+   「翻牌對答／已對答」（對答用牌卡區下方那顆）；第三關與教學題
+   對答完按鈕直接收起來，不再顯示停用的「已對答」。 */
 .proc-route{max-width:960px;margin:16px auto 0;background:#fff;border:3px solid var(--purple-line);
   border-radius:24px;padding:14px;box-shadow:var(--shadow)}
 .proc-fig{position:relative;overflow:hidden;border-radius:14px;background:#fff;margin:0}
@@ -2621,10 +2624,10 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     </div></details>
   </div>
 
+  <!-- v1.89：上方「全部拿回來」與重複的「翻牌對答／已對答」拿掉，
+       只留「看正確牌卡放置」；對答用牌卡區下方那顆。 -->
   <div class="toolbar">
     <button class="tbtn ghosty" id="btn-example">看正確牌卡放置</button>
-    <button class="tbtn" id="btn-s1-clear">全部拿回來</button>
-    <button class="tbtn primary" id="btn-s1-check" disabled>翻牌對答（還差 8 張牌卡）</button>
   </div>
   <div class="skip-wrap">
     <button class="tbtn skipbtn" id="btn-s1-skip"><span class="nb">跳過此關 ‧</span> <span class="nb">前往第二關 →</span></button>
@@ -2694,10 +2697,8 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
     </div></details>
   </div>
 
-  <div class="toolbar">
-    <button class="tbtn" id="btn-s2-clear">全部拿回來</button>
-    <button class="tbtn primary" id="btn-s2-check" disabled>翻牌對答（還差 8 張牌卡）</button>
-  </div>
+  <!-- v1.89：上方「全部拿回來」與重複的「翻牌對答／已對答」拿掉，
+       對答用牌卡區下方那顆。 -->
   <div class="skip-wrap">
     <button class="tbtn skipbtn" id="btn-s2-skip"><span class="nb">跳過此關 ‧</span> <span class="nb">前往第三關 →</span></button>
     <span class="skip-note"><span class="nb">沒玩過的關卡不計算分數，</span><span class="nb">會顯示未完成，</span><span class="nb">總分只算玩過的關卡。</span></span>
@@ -2986,7 +2987,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   </form>
   <!-- v1.84：版次旁加「改版說明」，只列重大改版；版號文字保持純版號供更新檢查讀取 -->
   <div class="version-row">
-    <div class="app-version" id="appVersion">v1.88</div>
+    <div class="app-version" id="appVersion">v1.89</div>
     <button class="changelog-btn" id="btn-changelog" type="button" aria-expanded="false" aria-controls="changelog">改版說明 ▾</button>
   </div>
   <div class="changelog" id="changelog" hidden>
@@ -3684,8 +3685,7 @@ function renderS1(){
     box.scrollTop=(zone===s1ScrollZone)?box.scrollHeight:prevZoneScroll;
   });
   s1ScrollZone=null;
-  var untouched=S1_TYPES.filter(function(t,i){return s1Sel[i].length===0}).length, btn=$("#btn-s1-check");
-  if(!s1Scored){btn.disabled=untouched>0;btn.textContent=untouched>0?("翻牌對答（還差 "+untouched+" 張牌卡）"):"翻牌對答 ‧ 看成績";}
+  var untouched=S1_TYPES.filter(function(t,i){return s1Sel[i].length===0}).length;
   /* The always-visible action bar under the play area is now just the
      check button itself (the progress text block was removed at the
      user's request): keep its label and disabled state in sync — it
@@ -3787,7 +3787,6 @@ $$("#board1 .zone").forEach(function(z){
     toggleZone1(z.getAttribute("data-zone"));
   });
 });
-$("#btn-s1-clear").addEventListener("click",function(){if(s1Scored)return;S1_TYPES.forEach(function(t,i){s1Sel[i]=[]});s1PlaceSeq={};s1Cur=null;markTargets();renderS1()});
 $("#btn-example").addEventListener("click",function(){$("#example-panel").classList.toggle("on")});
 $("#btn-example-close").addEventListener("click",function(){$("#example-panel").classList.remove("on");var r=$("#board1").getBoundingClientRect();window.scrollTo({top:r.top+window.scrollY-90,behavior:"smooth"})});
 function doScoreS1(direct){
@@ -3812,7 +3811,6 @@ function doScoreS1(direct){
     });
     rv.innerHTML=h;
   }
-  $("#btn-s1-check").disabled=true; $("#btn-s1-check").textContent="已對答";
   var showR1=function(){
     $("#result1").classList.add("on");
     if(score>=20)sndFanfare();
@@ -3827,7 +3825,6 @@ function doScoreS1(direct){
     return "<p><b>✕ "+t.name+"</b></p><p>正確牌卡放置方法：<b>"+t.zones.map(function(z){return ZONES[z]}).join("、")+"</b></p><p>"+t.explain.replace(/\n/g,"<br />")+"</p>";
   });
 }
-$("#btn-s1-check").addEventListener("click",function(){doScoreS1()});
 $("#btn-s1-answer").addEventListener("click",function(){doScoreS1(true)});
 $("#btn-s1-check2").addEventListener("click",function(){if(s1Scored){goStage(2)}else{doScoreS1()}});
 function resetS1(){S1_TYPES.forEach(function(t,i){s1Sel[i]=[]});s1PlaceSeq={};s1Cur=null;s1Scored=false;s1Order=shuffle(S1_TYPES.map(function(_,i){return i}));S.s1=null;refreshChips();
@@ -3909,8 +3906,7 @@ function renderS2(keepTrayScroll){
     sc2.appendChild(b);
   });
   if(prevTrayScroll)sc2.scrollTop=prevTrayScroll;
-  var placed=Object.keys(s2Place).length,left=8-placed,btn=$("#btn-s2-check");
-  if(!s2Scored){btn.disabled=left>0;btn.textContent=left>0?("翻牌對答（還差 "+left+" 張牌卡）"):"翻牌對答 ‧ 看成績";}
+  var placed=Object.keys(s2Place).length,left=8-placed;
   /* The always-visible button under the tray is the only thing at the
      bottom of the play area (stage-1 style): it says how many cards
      are left, lights up when all 8 are placed, and after scoring
@@ -3970,7 +3966,6 @@ function initTray2Scroll(){
 }
 window.addEventListener("resize",function(){scheduleThumb("Tray2",updateTray2Thumb)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){updateTray2Thumb()});
-$("#btn-s2-clear").addEventListener("click",function(){if(s2Scored)return;s2Place={};s2Sel=null;renderS2()});
 function doScoreS2(direct){
   if(s2Scored)return;
   s2Scored=true; stopTimer("t2");
@@ -3991,7 +3986,6 @@ function doScoreS2(direct){
     for(var j=0;j<8;j++){h+="<li>第 "+(j+1)+" 位：<b>"+S2_ACCEPT[j].join(" 或 ")+"</b>"+(S2_ACCEPT[j].indexOf(s2Place[j])>=0?" ✓ 你答對了":(s2Place[j]?"（你放進的是「"+s2Place[j]+"」）":"（你還沒放進牌卡）"))+"</li>"}
     rv.innerHTML=head+h+"</ul>";
   }
-  $("#btn-s2-check").disabled=true; $("#btn-s2-check").textContent="已對答";
   var showR2=function(){
     $("#result2").classList.add("on");
     if(raw>=7)sndFanfare();
@@ -4005,7 +3999,6 @@ function doScoreS2(direct){
     return "<p><b>✕ "+(s2Place[i]||"還沒放進牌卡")+"</b></p><p>正確順序：<b>"+S2_ACCEPT[i].join(" 或 ")+"</b>"+(s2Place[i]?"（你放進的是「"+s2Place[i]+"」）":"（你還沒放進牌卡）")+"</p><p>只有「現場照片」「現場圖」可互換，其他順序固定。</p>";
   });
 }
-$("#btn-s2-check").addEventListener("click",function(){doScoreS2()});
 $("#btn-s2-answer").addEventListener("click",function(){doScoreS2(true)});
 $("#btn-s2-check2").addEventListener("click",function(){if(s2Scored){goStage(3)}else{doScoreS2()}});
 function resetS2(){s2Place={};s2Sel=null;s2Scored=false;s2Order=shuffle(S2_DOCS.slice());S.s2=null;refreshChips();
@@ -4121,6 +4114,8 @@ function renderTut(keepTrayScroll){
   /* Only the claimable cards have to be placed; the ✕ card is done by
      leaving it in the tray, so it never blocks the check button. */
   var need=TUT.filter(function(c,idx){return c.a!=="X"&&!tutPlace[idx]}).length, btn=$("#btn-tut-check");
+  /* v1.89：教學題對答完按鈕收起來，不留停用按鈕（換人清空後自動出現）。 */
+  btn.style.display=tutDone?"none":"";
   if(!tutDone){btn.disabled=need>0;btn.textContent=need>0?("教學題翻牌對答（還差 "+need+" 張牌卡）"):"教學題翻牌對答"}
 }
 function markTutTargets(){$$("#tut-board .zone3").forEach(function(z){z.classList.toggle("sel-target",tutSel!=null)})}
@@ -4307,6 +4302,9 @@ function renderS3(keepTrayScroll){
      20 cards to be moved — it unlocks once at least one card is placed
      (every situation has at least two claimable cards). */
   var done=Object.keys(s3Place).length,btn=$("#btn-s3-check");
+  /* v1.89：對答完不再留一顆停用的「已對答」，直接收起來；
+     下一回合／重新再來（renderS3）自動出現。 */
+  btn.style.display=s3Scored?"none":"";
   if(!s3Scored){btn.disabled=done===0;btn.textContent=done===0?"翻牌對答（先擺一張牌卡）":("翻牌對答（已擺 "+done+" 張牌卡）");}
   var ans3=$("#btn-s3-answer"); if(ans3)ans3.disabled=s3Scored||s3Sit==null;
   initTray3Scroll();
@@ -4393,7 +4391,6 @@ function doScoreS3(direct){
   $("#review3").innerHTML=wrong.length===0?"<p><b>20 張請求項目牌卡全部擺對！</b>而且要擺對喔！</p>":
     "<p><b>翻開背面對答——擺錯的項目：</b></p><ul><li>"+wrong.join("</li><li>")+"</li></ul>";
   $("#btn-s3-next").textContent=s3Round>=2?"統計計分卡":"進行第"+"二三"[s3Round]+"回合";
-  $("#btn-s3-check").disabled=true; $("#btn-s3-check").textContent="已對答";
   var showR3=function(){
     $("#result3").classList.add("on");
     if(raw>=16)sndFanfare();
@@ -5322,7 +5319,7 @@ window.setUsageCount=function(n){
      assets/version.txt（Muse 預覽只供 index.html 與 assets/）。
      cb(v)：抓到版號字串；都抓不到 cb('')。 */
   function fetchVersionFile(cb){
-    var paths=['version.txt','data:text/plain;base64,djEuODUK'];
+    var paths=['version.txt','data:text/plain;base64,djEuODkK'];
     var i=0;
     (function next(){
       if(i>=paths.length){ cb(''); return; }
