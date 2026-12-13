@@ -791,7 +791,9 @@ input[type=range]{accent-color:#ff5d9e}
    v1.84：版次旁加「改版說明」，點開只列重大改版。
    v1.85：統一用語「繼續慢慢想、慢慢放牌卡。」所有類似寫法一律改成這一句。
    v1.86：兩處「擺牌卡」改「放牌卡」：第三關「放牌卡時看得到」、
-   使用方法「不想放牌卡了」。 */
+   使用方法「不想放牌卡了」。
+   v1.87：修第一關張數漏洞：剩 0 張的險種牌卡不能再選、不能再拖，
+   同一險種放進方格的張數不能超過它的總張數（點選與拖放都擋）。 */
 .proc-route{max-width:960px;margin:16px auto 0;background:#fff;border:3px solid var(--purple-line);
   border-radius:24px;padding:14px;box-shadow:var(--shadow)}
 .proc-fig{position:relative;overflow:hidden;border-radius:14px;background:#fff;margin:0}
@@ -1154,7 +1156,7 @@ details.patentbox[open ] summary .pat-arrow{transform:rotate(180deg)}
 #tray1 .pcard{flex-wrap:nowrap;white-space:nowrap}
 #tray1 .pcard .pname{white-space:nowrap;flex:none}
 #tray1 .pcard .pcount{white-space:nowrap;flex:none;font-size:17px;opacity:.75;margin-left:auto;padding-left:6px}
-#tray1 .pcard.used-up{opacity:.48;filter:grayscale(.4)}
+#tray1 .pcard.used-up{opacity:.48;filter:grayscale(.4);cursor:default}
 #board1 .pcard.placed{white-space:nowrap}
 #board1 .pcard.placed span{white-space:nowrap;flex:none}
 @media(max-width:560px){
@@ -2983,7 +2985,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   </form>
   <!-- v1.84：版次旁加「改版說明」，只列重大改版；版號文字保持純版號供更新檢查讀取 -->
   <div class="version-row">
-    <div class="app-version" id="appVersion">v1.86</div>
+    <div class="app-version" id="appVersion">v1.87</div>
     <button class="changelog-btn" id="btn-changelog" type="button" aria-expanded="false" aria-controls="changelog">改版說明 ▾</button>
   </div>
   <div class="changelog" id="changelog" hidden>
@@ -3632,7 +3634,7 @@ function renderS1(){
     var remain=Math.max(0,t.zones.length-s1Sel[i].length);
     var b=document.createElement("button");
     var done=s1Scored&&(sameSet(s1Sel[i],t.zones));
-    b.className="pcard"+(s1Cur===i?" selected":"")+(s1Scored?(done?" ok":" bad"):(remain===0?" used-up":""));
+    b.className="pcard"+(s1Cur===i&&remain>0?" selected":"")+(s1Scored?(done?" ok":" bad"):(remain===0?" used-up":""));
     /* Per-card copy count: each type owns as many copies as zones it
        covers （強制 2 張、第三人 2 張、超額 3 張、其餘各 1 張，合計 12 格）.
        Placing the card into a zone uses up one copy, so the card shows
@@ -3641,9 +3643,18 @@ function renderS1(){
        (.pname) and the count (.pcount) are both nowrap — the full
        insurance name always stays on one line. */
     b.innerHTML=iconHTML(t.icon)+'<span class="pname">'+t.name+"</span>"+(s1Scored?"":'<span class="pcount">共 '+t.zones.length+" 張 ‧ 剩 "+remain+" 張</span>");
-    b.setAttribute("data-drag","s1t:"+i);
     b.setAttribute("data-s1idx",i);
-    b.addEventListener("click",function(){if(s1Scored)return;s1Cur=(s1Cur===i?null:i);sndSelect();renderS1();markTargets()});
+    /* v1.87：剩 0 張就不能再選、不能再拖（與第二、三關已用完的
+       牌卡同一套：disabled、沒有 data-drag）。之前剩 0 張的卡照樣
+       能點選、能拖，車體損失險共 1 張卻能放進兩個方格。想拿回來
+       改點方格裡的牌卡，或把方格裡的牌卡拖回牌卡區／其他方格。
+       牌卡區上下滑捲動不受影響（手勢看的是牌卡區，不是這張卡）。 */
+    if(!s1Scored&&remain===0){
+      b.disabled=true;
+    }else if(!s1Scored){
+      b.setAttribute("data-drag","s1t:"+i);
+      b.addEventListener("click",function(){if(s1Scored)return;s1Cur=(s1Cur===i?null:i);sndSelect();renderS1();markTargets()});
+    }
     sc1.appendChild(b);
   });
   $$("#board1 .zone").forEach(function(z){
@@ -3752,10 +3763,21 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){upd
 function sameSet(a,b){return a.length===b.length&&a.every(function(x){return b.indexOf(x)>=0})}
 function toggleZone1(zone){
   if(s1Cur==null||s1Scored)return;
-  var arr=s1Sel[s1Cur],ix=arr.indexOf(zone);
+  var arr=s1Sel[s1Cur],ix=arr.indexOf(zone),total=S1_TYPES[s1Cur].zones.length;
   if(ix>=0){arr.splice(ix,1);unmarkS1Placed(s1Cur,zone)}
-  else{arr.push(zone);markS1Placed(s1Cur,zone)}
-  renderS1(); sndSnap();
+  else if(arr.length>=total){
+    /* v1.87：同一險種不能超過總張數。剩 0 張還點其他方格，
+       不放進去，取消選取並出拒絕音（之前直接 push，共 1 張的
+       車體損失險能被點進兩個方格）。 */
+    s1Cur=null; renderS1(); markTargets(); sndBad(); return;
+  }
+  else{
+    arr.push(zone);markS1Placed(s1Cur,zone);
+    /* 放滿最後一張就取消選取，免得接著點其他方格又多放一張；
+       還沒放滿（強制 2 張、超額 3 張）保持選取，繼續放下一張。 */
+    if(arr.length>=total)s1Cur=null;
+  }
+  renderS1(); markTargets(); sndSnap();
 }
 function markTargets(){$$("#board1 .zone").forEach(function(z){z.classList.toggle("sel-target",s1Cur!=null)})}
 $$("#board1 .zone").forEach(function(z){
@@ -4843,15 +4865,25 @@ function handleDrop(kind,target){
     var srcZone=(type==="s1c")?parts[2]:null;
     var z=target.closest("#board1 .zone");
     if(z){
-      var dz=z.getAttribute("data-zone");
-      if(srcZone===dz){markS1Placed(+id,dz);s1Cur=+id;renderS1();markTargets();return true}
+      var dz=z.getAttribute("data-zone"),arr1=s1Sel[+id],total1=S1_TYPES[+id]?S1_TYPES[+id].zones.length:0;
+      if(!arr1||!total1)return false;
+      if(srcZone===dz){markS1Placed(+id,dz);s1Cur=arr1.length>=total1?null:+id;renderS1();markTargets();return true}
+      /* v1.87：同一險種不能超過總張數，拖放也擋——
+         從牌卡區拖新的一張（s1t）時剩 0 張就不收（彈回去）；
+         目標方格已經有同一險種時也不收，免得搬過去反而少一張；
+         從方格搬移（s1c）張數不變，照常可以換方格。 */
+      if(arr1.indexOf(dz)>=0)return false;
+      var si=srcZone?arr1.indexOf(srcZone):-1;
+      if(srcZone&&si<0)return false;
+      if(!srcZone&&arr1.length>=total1)return false;
       /* dragging a placed card to a different zone MOVES it: the old zone
          is removed, the new zone is added — a wrong placement can be fixed
          in one drag instead of cancel-and-redo */
-      if(srcZone){var si=s1Sel[+id].indexOf(srcZone);if(si>=0)s1Sel[+id].splice(si,1);unmarkS1Placed(+id,srcZone)}
-      if(s1Sel[+id].indexOf(dz)<0)s1Sel[+id].push(dz);
+      if(srcZone){arr1.splice(si,1);unmarkS1Placed(+id,srcZone)}
+      arr1.push(dz);
       markS1Placed(+id,dz);
-      s1Cur=+id;renderS1();markTargets();sndFlip();popLast(z.querySelector(".zcards"));return true;
+      /* 放滿最後一張取消選取，還沒放滿保持選取繼續放下一張 */
+      s1Cur=arr1.length>=total1?null:+id;renderS1();markTargets();sndFlip();popLast(z.querySelector(".zcards"));return true;
     }
     /* dragging a placed card back down to the tray cancels just that zone */
     if(type==="s1c"&&target.closest("#tray1")){
