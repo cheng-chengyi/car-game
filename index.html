@@ -797,7 +797,9 @@ input[type=range]{accent-color:#ff5d9e}
    v1.88：第一、二、三關操作說明「就是選好了」三處改「就是表示選好了。」
    v1.89：拿掉多餘按鈕：第一、二關上方「全部拿回來」與重複的
    「翻牌對答／已對答」（對答用牌卡區下方那顆）；第三關與教學題
-   對答完按鈕直接收起來，不再顯示停用的「已對答」。 */
+   對答完按鈕直接收起來，不再顯示停用的「已對答」。
+   v1.90：修情境題卡片文字超出圖框：卡片內不換行片段改可換行，
+   手機／平板／桌機文字都收在卡片框內。 */
 .proc-route{max-width:960px;margin:16px auto 0;background:#fff;border:3px solid var(--purple-line);
   border-radius:24px;padding:14px;box-shadow:var(--shadow)}
 .proc-fig{position:relative;overflow:hidden;border-radius:14px;background:#fff;margin:0}
@@ -1945,6 +1947,17 @@ details.fold>summary:after{font-size:19px}
    ============================================================ */
 .sit.sit-random{grid-column:1/-1;background:#ffb3d1;text-align:center;font-size:19px;font-weight:800;line-height:1.6;padding:14px 16px}
 .sit.sit-random b{color:#26264f;font-size:22px;margin-bottom:2px}
+/* v1.90：情境題卡片文字超出圖框修正（玩家截圖：平板四欄時
+   「機車毀損及鎖骨骨折」等字串穿出黃色卡片右邊）。
+   真兇：情境題文字用 .nb 不換行片段斷行，片段比卡片內寬還長
+   時整段不許斷、直接溢出框外。修法（手機／平板／桌機同一套）：
+   1) 卡片內 .nb 改回可換行，片段太長就在卡片內斷行，
+      標點仍由 line-break:strict 守住不落行首。
+   2) 卡片 min-width:0＋max-width:100%＋overflow-wrap:anywhere，
+      格線欄寬上限不超過容器，文字永遠收在框內。 */
+.sitgrid{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
+.sit{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.sit .nb,.sitbanner .nb{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 .feedback{margin-top:28px;text-align:center}
 .feedback h2{margin:0 0 6px}
 .feedback p{margin:0 auto 14px;max-width:640px}
@@ -2987,7 +3000,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   </form>
   <!-- v1.84：版次旁加「改版說明」，只列重大改版；版號文字保持純版號供更新檢查讀取 -->
   <div class="version-row">
-    <div class="app-version" id="appVersion">v1.89</div>
+    <div class="app-version" id="appVersion">v1.90</div>
     <button class="changelog-btn" id="btn-changelog" type="button" aria-expanded="false" aria-controls="changelog">改版說明 ▾</button>
   </div>
   <div class="changelog" id="changelog" hidden>
@@ -5319,7 +5332,7 @@ window.setUsageCount=function(n){
      assets/version.txt（Muse 預覽只供 index.html 與 assets/）。
      cb(v)：抓到版號字串；都抓不到 cb('')。 */
   function fetchVersionFile(cb){
-    var paths=['version.txt','data:text/plain;base64,djEuODkK'];
+    var paths=['version.txt','data:text/plain;base64,djEuOTAK'];
     var i=0;
     (function next(){
       if(i>=paths.length){ cb(''); return; }
