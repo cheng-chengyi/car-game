@@ -2921,7 +2921,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
       <button class="tbtn" id="btn-fb-close" type="button">收起</button>
     </div>
   </form>
-  <div class="app-version" id="appVersion">v1.71</div>
+  <div class="app-version" id="appVersion">v1.73</div>
 </section>
 
 </div>
@@ -5582,7 +5582,9 @@ window.setUsageCount=function(n){
    回 {ok:true} 顯示確認信已寄出；回 {ok:true,already:true}
    顯示已經訂閱過了；回 error 把 error 文字直接顯示。
    送失敗只在視窗裡提示，不影響遊戲；視窗開著時先暫停
-   倒數，關掉接著跑。 */
+   倒數，關掉接著跑。v1.73：送出成功（或已訂閱過）先顯示
+   提示讓玩家看完，幾秒後視窗自動關閉，不用自己按；錯誤
+   時留在視窗裡讓玩家修正。 */
 (function(){
   var ENDPOINT="https://car-calc-auth.bms-cheng.workers.dev/calc/news/subscribe";
   var modal=document.getElementById("news-modal");
@@ -5596,6 +5598,7 @@ window.setUsageCount=function(n){
   var sendBtn=document.getElementById("btn-news-send");
   var closeBtn=document.getElementById("btn-news-close");
   var sending=false, lastOpener=null;
+  var autoCloseTimer=null, succeeded=false;
   function setStatus(msg,kind){
     statusEl.textContent=msg||"";
     statusEl.className="fb-status"+(kind?" "+kind:"");
@@ -5607,9 +5610,28 @@ window.setUsageCount=function(n){
     setTimeout(function(){emailEl.focus({preventScroll:true})},60);
   }
   function closeNews(){
+    if(autoCloseTimer){clearTimeout(autoCloseTimer);autoCloseTimer=null}
     modal.classList.remove("on");
+    if(succeeded){
+      /* 成功後關閉就清空表單，下次打開是全新的 */
+      succeeded=false;
+      form.reset();
+      setStatus("");
+      sendBtn.disabled=false;
+      sendBtn.textContent="送出訂閱";
+      closeBtn.textContent="取消";
+    }
     if(window.resumePausedTimers)window.resumePausedTimers();
     if(lastOpener)lastOpener.focus();
+  }
+  /* 送出成功：顯示提示，停留幾秒讓玩家看完後自動關閉，
+     不用自己按（想先關也可以按「關閉」）。 */
+  function successClose(msg,delayMs){
+    succeeded=true;
+    setStatus(msg,"ok");
+    closeBtn.textContent="關閉";
+    if(autoCloseTimer)clearTimeout(autoCloseTimer);
+    autoCloseTimer=setTimeout(closeNews,delayMs);
   }
   Array.prototype.forEach.call(document.querySelectorAll(".news-open"),function(btn){
     btn.addEventListener("click",function(){openNews(btn)});
@@ -5653,9 +5675,9 @@ window.setUsageCount=function(n){
     }).then(function(res){
       return res.json().catch(function(){return null}).then(function(json){
         if(json&&json.ok===true&&json.already===true){
-          setStatus("這個 Email 已經訂閱過了，謝謝","ok");
+          successClose("這個 Email 已經訂閱過了，謝謝",3000);
         }else if(json&&json.ok===true){
-          setStatus("確認信已寄出，請到信箱按『確認訂閱』才會開始收到電子報（3 天內有效）","ok");
+          successClose("確認信已寄出，請到信箱按『確認訂閱』才會開始收到電子報（3 天內有效）沒看到請檢查垃圾信件匣或『促銷內容』分頁。",5000);
         }else if(json&&json.error){
           /* 伺服器回傳的 error 文字直接顯示 */
           setStatus(String(json.error),"err");
@@ -5667,8 +5689,13 @@ window.setUsageCount=function(n){
       setStatus("送出失敗，請稍後再試一次。","err");
     }).then(function(){
       sending=false;
-      sendBtn.disabled=false;
-      sendBtn.textContent="送出訂閱";
+      if(succeeded){
+        /* 成功後等自動關閉，送出鈕保持停用，避免重複送出 */
+        sendBtn.textContent="已送出";
+      }else{
+        sendBtn.disabled=false;
+        sendBtn.textContent="送出訂閱";
+      }
     });
   });
 })();
