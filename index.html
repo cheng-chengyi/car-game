@@ -808,7 +808,10 @@ input[type=range]{accent-color:#ff5d9e}
    v1.93：計分卡「看你走到哪個稱號！」改「看你的守護者稱號！」。
    v1.94：文字核可完成，依核可清單已核可且已修改的 100 項更新
    全遊戲文字（含情境題題目與解答、第四關示範金額）。
-   v1.95：修第一關遊戲細節重複字，改回「險種牌卡」。 */
+   v1.95：修第一關遊戲細節重複字，改回「險種牌卡」。
+   v1.96：每一畫面的方格上下留白一致（全站統一 12px，不能
+   改變，遊戲中也一樣）：首頁、三關、計分卡、第四關所有
+   方格／卡片／按鈕／標籤上下 padding 統一同一數值。 */
 .proc-route{max-width:960px;margin:16px auto 0;background:#fff;border:3px solid var(--purple-line);
   border-radius:24px;padding:14px;box-shadow:var(--shadow)}
 .proc-fig{position:relative;overflow:hidden;border-radius:14px;background:#fff;margin:0}
@@ -2366,6 +2369,86 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
 .news-agree{display:flex;gap:12px;align-items:flex-start;margin-top:18px;font-size:17px;font-weight:800;line-height:1.65;cursor:pointer}
 .news-agree input{flex:0 0 auto;width:26px;height:26px;margin:2px 0 0;accent-color:var(--teal-deep)}
 .news-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+/* ============================================================
+   v1.96：每一畫面的方格上下留白一致，不能改變，遊戲中也一樣
+   全站只用一個數值 --box-py:12px：首頁、三關、計分卡、第四關
+   所有方格／卡片／按鈕／標籤／橫幅／輸入框，padding-top 與
+   padding-bottom 一律 12px，不因手機／平板／桌機寬度、收起／
+   展開狀態或第幾關而忽大忽小。左右內距維持各元件原本設計，
+   只統一上下。以下清單是全站盤點後的完整名單；用 !important
+   蓋過前面各版逐段調整留下的不同數值，之後新增方格也要把
+   class 加進這份清單，不要另外寫上下 padding。
+   例外只有三種，都不是「方格內的留白」：
+   1) 新版本提示列上方要再加上手機安全區（瀏海），留白本身
+      仍是 12px。
+   2) 收合區塊（專利證書／程序圖／名詞解釋）的標題列是方格
+      裡的一行字、不是另一個方格，標題列上下 padding 歸零，
+      由外框的 12px 決定上下留白，合計仍是 12px，不疊加。
+   3) 圓形徽章（中央「汽車保險」圓、順序編號圓、證書放大
+      關閉圓）與圖片本身（盒面圖、大圖、程序圖、證書圖）是
+      固定尺寸的圖形，上下本來就對稱，不套 padding。
+   配合調整（只動版面、不動玩法與計分）：
+   - 第一關四格上下留白改 12px 後，右邊兩格標題與說明改靠
+     外側（右）對齊、放進的牌卡也靠外側排，中央圓圈略縮，
+     標題與牌卡都不會被圓圈遮住；首頁配件小圖四格同理。
+   - 第二關順序格與段落標籤上下留白加大後，左欄內容變高，
+     遊戲區最小高度同步加高，8 格永遠完整收在左欄框內、
+     不溢出壓到下方按鈕（螢幕太矮時整頁捲動，左右仍等高）。
+   - 牌卡區與格子內部的捲動區本身不另留 padding（不然會跟
+     外框的 12px 疊成 24px）：第一張牌卡離框邊就是外框的
+     12px，標籤／格子說明到第一張牌卡的間距也是 12px，
+     最後一張牌卡離框邊同樣 12px，上下看起來完全一致。
+   ============================================================ */
+:root{--box-py:12px}
+button,
+input[type="text"],input[type="email"],textarea,
+.chip,.pill,.titlebadge,.tag-o,.tag-c,.sg-tag,.proc-remind,
+details.fold>summary:after,details.proc-fold>summary:after,
+.hud-in,.hero-cap,.hero-slogan,.cardbox,.stage-intro,p.quad-explain,.skip-wrap,
+.sample-top,.sample-art,.sample-foot,.mini-board span,.sample-pill,.sample-doc,
+.usage-counter,.usage-digit,.proc-route,details.patentbox,details.defbox,.changelog,
+.calc-link-btn,.sharebox a.dl,.certmodal-cap,
+.zone,.zone3,.tray,.slots,.slot,
+.sit,.sitbanner,.quotes,.tutbox,.demo-card,.demo-zone,.claimrow,
+.result,.example-panel,.ex-grid div,.defs div,.bubble,.xcard,
+.lit-route,.lit-step,
+.scorecard,.sc-bar span,.total-line,
+.s4-formula,.step-card,.calcrow,.sumline,.eqline,.warnbox,.s4-unlock-banner,
+.road-caption,#transit .t-label,.drag-scroll-hint{
+  padding-top:var(--box-py) !important;
+  padding-bottom:var(--box-py) !important;
+}
+/* 新版本提示列：安全區之外，上下留白一樣 12px */
+#update-bar{padding-top:calc(env(safe-area-inset-top,0px) + var(--box-py)) !important}
+/* 收合區塊標題列：外框已留 12px，標題列不疊加 */
+details.defbox summary,details.patentbox summary,details.proc-fold>summary{
+  padding-top:0 !important;padding-bottom:0 !important}
+details.proc-fold>summary{padding-left:0;padding-right:0}
+details.proc-fold .proc-fig{margin:var(--box-py) 0 0}
+/* 不是方格的按鈕／欄位不套用：證書放大關閉圓、訂閱蜜罐欄位 */
+.certmodal-close,.news-hp{padding-top:0 !important;padding-bottom:0 !important}
+/* 內部捲動區不另留 padding，避免跟外框 12px 疊成 24px；
+   標籤／格子說明到第一張牌卡的間距同樣是 12px */
+.tray-scroll,.zcards{padding-top:0 !important;padding-bottom:0 !important}
+.tray-scrollwrap{margin-top:0}
+.tray-label{margin-bottom:var(--box-py)}
+.zone .zsub,.zone3 .zsub{margin-bottom:var(--box-py)}
+#tut-board .zone3 h3{margin-bottom:var(--box-py)}
+/* 第一關：右邊兩格靠外側對齊，中央圓圈不遮標題與牌卡 */
+#board1 .zone.inn h3,#board1 .zone.inn .zsub,
+#board1 .zone.own h3,#board1 .zone.own .zsub{text-align:right}
+#board1 .zone.inn .zcards,#board1 .zone.own .zcards{justify-content:flex-end}
+#board1 .center-dot{width:64px;height:64px}
+/* 首頁配件小圖：四格上下留白同為 12px，高度由文字決定 */
+.mini-board span{min-height:0}
+/* 累計人數數字格：高度由上下留白加數字決定，不再固定高 */
+.usage-digit{height:auto}
+/* 第二關：順序格與標籤變高後，遊戲區最小高度同步加高，8 格不溢出 */
+.s2-play{min-height:800px}
+@media(max-width:640px){.s2-play{min-height:920px}}
+@media(max-width:380px){.s2-play{min-height:960px}}
+@media (orientation:landscape) and (max-height:500px){.s2-play{min-height:800px}}
 </style>
 </head>
 <body>
@@ -3017,7 +3100,7 @@ p,li,.fold-body,.tutbox,.warnbox,.lit-step span,.defs div,.sit{line-break:strict
   </form>
   <!-- v1.84：版次旁加「改版說明」，只列重大改版；版號文字保持純版號供更新檢查讀取 -->
   <div class="version-row">
-    <div class="app-version" id="appVersion">v1.95</div>
+    <div class="app-version" id="appVersion">v1.96</div>
     <button class="changelog-btn" id="btn-changelog" type="button" aria-expanded="false" aria-controls="changelog">改版說明 ▾</button>
   </div>
   <div class="changelog" id="changelog" hidden>
@@ -3838,7 +3921,7 @@ function doScoreS1(direct){
   else{
     var h="<p><b>翻開背面對答——擺錯的牌卡，解說在這裡：</b></p>";
     wrongT.forEach(function(t){
-      h+="<div style='border:2px solid #e07b1f;background:rgba(255,255,255,.55);border-radius:12px;padding:10px 14px;margin-top:8px'><b>✕ "+t.name+"</b><br />正確牌卡放置方法：<b>"+t.zones.map(function(z){return ZONES[z]}).join("、")+"</b><br />"+t.explain.replace(/\n/g,"<br />")+"</div>";
+      h+="<div style='border:2px solid #e07b1f;background:rgba(255,255,255,.55);border-radius:12px;padding:12px 14px;margin-top:8px'><b>✕ "+t.name+"</b><br />正確牌卡放置方法：<b>"+t.zones.map(function(z){return ZONES[z]}).join("、")+"</b><br />"+t.explain.replace(/\n/g,"<br />")+"</div>";
     });
     rv.innerHTML=h;
   }
@@ -5350,7 +5433,7 @@ window.setUsageCount=function(n){
      assets/version.txt（Muse 預覽只供 index.html 與 assets/）。
      cb(v)：抓到版號字串；都抓不到 cb('')。 */
   function fetchVersionFile(cb){
-    var paths=['version.txt','data:text/plain;base64,djEuOTUK'];
+    var paths=['version.txt','data:text/plain;base64,djEuOTYK'];
     var i=0;
     (function next(){
       if(i>=paths.length){ cb(''); return; }
